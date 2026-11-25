@@ -17,6 +17,7 @@ import bookmarkSuggestions from "./commands/bookmarks";
 import extenionsSuggestions from "./commands/extensions";
 import generalSuggestions, { Command } from "./commands/general";
 import historySuggestions from "./commands/history";
+import recentlyClosedSuggestions from "./commands/recently-closed";
 import switchTabSuggestions from "./commands/tabs";
 import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
@@ -52,6 +53,7 @@ const allCommands = createMemo(() => {
     audibleTabSuggestions(),
     bookmarkThisSuggestions(),
     switchTabSuggestions(),
+    recentlyClosedSuggestions(),
     historySuggestions(),
     bookmarkSuggestions(),
     extenionsSuggestions(),
