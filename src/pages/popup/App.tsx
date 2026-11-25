@@ -23,7 +23,12 @@ import websitesSuggestions from "./commands/website-search";
 import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
-import { createStoredSignal, inputSignal, parsedInput } from "./util/signals";
+import {
+  createStoredSignal,
+  inputMode,
+  inputSignal,
+  parsedInput,
+} from "./util/signals";
 
 const [shortcut, setShortcut] = createStoredSignal("_execute_action", "?");
 
@@ -34,6 +39,11 @@ chrome.commands.getAll().then((commands) => {
 });
 
 const [inputValue, setInputValue] = inputSignal;
+
+// In a "xx>" mode the input shows a badge with the mode's name and only the
+// query; the "h>" part stays in inputValue (the one source of truth).
+const modePrefix = () =>
+  inputMode() ? inputValue().slice(0, inputValue().indexOf(">") + 1) : "";
 
 // undefined while a "xx>" mode waits for its first data (see createLazyResource)
 const allCommands = createMemo(() => {
@@ -133,14 +143,44 @@ const App = () => {
         }}
       >
         <div class="input_wrap">
+          <Show when={inputMode()}>
+            {(name) => <span class="mode">{name()} &gt;</span>}
+          </Show>
           <input
             class="input"
             autofocus
             placeholder="Type to search..."
-            value={inputValue()}
+            value={modePrefix() ? parsedInput().query : inputValue()}
             onInput={(e) => {
-              setInputValue(e.target.value);
+              const el = e.currentTarget;
+              const caret = el.selectionStart ?? 0;
+              const before = modePrefix();
+              setInputValue(before + el.value);
               setSelectedI(0);
+              // entering or leaving a mode moves text into or out of the
+              // badge: keep the caret where the user is typing
+              const after = modePrefix();
+              if (after !== before) {
+                const at = Math.max(0, caret + before.length - after.length);
+                el.setSelectionRange(at, at);
+              }
+            }}
+            onKeyDown={(e) => {
+              // Backspace at the start of the query deletes the ">" (like
+              // plain text would): "h>git" becomes "hgit", out of the mode.
+              const el = e.currentTarget;
+              const prefix = modePrefix();
+              if (
+                e.key === "Backspace" &&
+                prefix &&
+                el.selectionStart === 0 &&
+                el.selectionEnd === 0
+              ) {
+                e.preventDefault();
+                const keyword = prefix.slice(0, -1);
+                setInputValue(keyword + parsedInput().query);
+                el.setSelectionRange(keyword.length, keyword.length);
+              }
             }}
           />
           <Shortcut

@@ -1,10 +1,15 @@
 import niceUrl from "~/util/nice-url";
-import { createLazyResource, matchCommand, setInput } from "~/util/signals";
+import {
+  createLazyResource,
+  defineMode,
+  matchCommand,
+  setInput,
+} from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "t";
+const KEYWORD = defineMode("t", "Tabs");
 
 const commands = createLazyResource<Command[]>(undefined, async () => {
   const allTabs = await chrome.tabs.query({});

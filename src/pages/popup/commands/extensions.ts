@@ -1,9 +1,14 @@
-import { createLazyResource, matchCommand, setInput } from "~/util/signals";
+import {
+  createLazyResource,
+  defineMode,
+  matchCommand,
+  setInput,
+} from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "e";
+const KEYWORD = defineMode("e", "Extensions");
 
 const commands = createLazyResource<Command[]>(undefined, async (setVal) => {
   return (await chrome.management.getAll()).map(

@@ -4,6 +4,18 @@
     display: flex;
     border-bottom: 0.5px solid var(--input-border-color);
     padding: 0 20px;
+    .mode {
+      flex-shrink: 0;
+      align-self: center;
+      margin-right: 8px;
+      border: 1px solid var(--shortcut-border-color);
+      border-radius: 4px;
+      background-color: var(--shortcut-background-color);
+      padding: 3px 8px;
+      color: var(--shortcut-text-color);
+      font-size: 15px;
+      white-space: nowrap;
+    }
     input {
       flex-grow: 1;
       appearance: none;

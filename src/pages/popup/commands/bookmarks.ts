@@ -1,9 +1,14 @@
-import { createLazyResource, matchCommand, setInput } from "~/util/signals";
+import {
+  createLazyResource,
+  defineMode,
+  matchCommand,
+  setInput,
+} from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "b";
+const KEYWORD = defineMode("b", "Bookmarks");
 
 const traverse = (
   nodes: chrome.bookmarks.BookmarkTreeNode[],

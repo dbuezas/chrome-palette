@@ -1,9 +1,14 @@
-import { createLazyResource, matchCommand, setInput } from "~/util/signals";
+import {
+  createLazyResource,
+  defineMode,
+  matchCommand,
+  setInput,
+} from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "h";
+const KEYWORD = defineMode("h", "History");
 
 // Pages through the whole history, newest first. Paging by lastVisitTime (not
 // by day) means days without history, or with many visits, don't cut the list

@@ -1,4 +1,5 @@
 import {
+  defineMode,
   inputIsCommand,
   matchCommand,
   parsedInput,
@@ -40,6 +41,8 @@ const templates: Template[] = [
     keyword: "w",
   },
 ];
+
+for (const t of templates) defineMode(t.keyword, t.title);
 
 const base: Command[] = templates.map((template) => ({
   title: `Search ${template.title}`,
