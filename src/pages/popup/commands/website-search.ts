@@ -61,7 +61,7 @@ export default function websitesSuggestions(): Command[] {
       return [
         {
           title: `Search ${template.title}: ${query}`,
-          url: template.url(query),
+          url: template.url(encodeURIComponent(query)),
         },
       ];
     }

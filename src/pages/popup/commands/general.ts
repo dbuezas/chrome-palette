@@ -421,7 +421,7 @@ const base: Command[] = [
   },
   {
     title: "Configure Search engine",
-    url: "chrome://settings/defaultBrowser",
+    url: "chrome://settings/search",
   },
   {
     title: "Configure Default browser",

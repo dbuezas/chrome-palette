@@ -46,18 +46,6 @@ const manifest = defineManifest(async () => ({
     "history",
     "favicon",
   ],
-  web_accessible_resources: [
-    {
-      resources: [
-        "_favicon/*",
-        "assets/js/*.js",
-        "assets/css/*.css",
-        "assets/img/*",
-      ],
-      matches: ["*://*/*"],
-      extension_ids: ["*"],
-    },
-  ],
 }));
 
 export default manifest;
