@@ -19,13 +19,12 @@ const traverse = (
       url ||= "";
       return {
         title: `${title} > ${breadcrumb}`,
-        icon: faviconURL(url),
         lastVisitTime: dateAdded,
         url,
       };
     });
 };
-const commands = createLazyResource([], async () => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   ("fetching bookmarks");
   const root = await chrome.bookmarks.getTree();
   return traverse(root);
@@ -41,7 +40,7 @@ const base: Command[] = [
     keyword: KEYWORD + ">",
   },
 ];
-export default function bookmarkSuggestions(): Command[] {
+export default function bookmarkSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

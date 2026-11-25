@@ -22,5 +22,10 @@
     padding: 0;
     height: 300px;
     overflow: auto;
+    .more {
+      z-index: -999;
+      margin-top: -50px;
+      height: 50px;
+    }
   }
 }

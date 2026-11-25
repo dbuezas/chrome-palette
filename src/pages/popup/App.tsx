@@ -1,15 +1,13 @@
 import "./App.scss";
 
-import fuzzysort from "fuzzysort";
-import InfiniteScroll from "solid-infinite-scroll";
 import {
+  For,
   Show,
   createEffect,
   createMemo,
   createResource,
   createSignal,
 } from "solid-js";
-import { tinykeys } from "tinykeys";
 
 import Entry from "./Entry";
 import Shortcut from "./Shortcut";
@@ -22,7 +20,9 @@ import historySuggestions from "./commands/history";
 import switchTabSuggestions from "./commands/tabs";
 import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
+import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
+import { onVisible } from "./util/on-visible";
 import { createStoredSignal, inputSignal, parsedInput } from "./util/signals";
 
 const [shortcut, setShortcut] = createStoredSignal("_execute_action", "?");
@@ -35,44 +35,44 @@ chrome.commands.getAll().then((commands) => {
 
 const [inputValue, setInputValue] = inputSignal;
 
+// undefined while a "xx>" mode waits for its first data (see createLazyResource)
 const allCommands = createMemo(() => {
-  let commands: Command[] = [
-    ...generalSuggestions(),
-    ...audibleTabSuggestions(),
-    ...bookmarkThisSuggestions(),
-    ...switchTabSuggestions(),
-    ...historySuggestions(),
-    ...bookmarkSuggestions(),
-    ...extenionsSuggestions(),
-    ...websitesSuggestions(),
-    ...themeSuggestions(),
+  const sources = [
+    generalSuggestions(),
+    audibleTabSuggestions(),
+    bookmarkThisSuggestions(),
+    switchTabSuggestions(),
+    historySuggestions(),
+    bookmarkSuggestions(),
+    extenionsSuggestions(),
+    websitesSuggestions(),
+    themeSuggestions(),
   ];
-  sortByUsed(commands);
-  return commands;
+  const commands: Command[] = [];
+  for (const source of sources) {
+    if (!source) return undefined;
+    commands.push(...source);
+  }
+  return sortByUsed(commands);
 });
 
 const commandsLimit = 75;
 
 const [scrollIndex, setScrollIndex] = createSignal(commandsLimit);
 
-const matches = createMemo(() => {
-  return fuzzysort.go(parsedInput().query, allCommands(), {
-    threshold: -10000, // don't return bad results
-    limit: scrollIndex(), // Don't return more results than this (lower is faster)
-    all: true, // If true, returns all results for an empty search
-    keys: ["title", "subtitle", "url"], // For when targets are objects (see its example usage)
-    // keys: null, // For when targets are objects (see its example usage)
-    // scoreFn: null, // For use with `keys` (see its example usage)
-  });
-});
+const matches = createSearch(
+  allCommands,
+  () => parsedInput().query,
+  scrollIndex
+);
 
 const filteredCommands = createMemo(() => {
   /* The filtered commands are contained in matches and are stable references.
    * This means they don't change while you type, and this allows the
-   * <Each /> component (or <InfiniteScroll />) to use them as keys,
+   * <For /> component to use them as keys,
    * and not re-create dom elements.
    */
-  return matches().map((match) => match.obj);
+  return matches().map((match) => match.command);
 });
 
 const [selectedI_internal, setSelectedI] = createSignal(0);
@@ -93,20 +93,17 @@ export const runCommand = async (command: Command) => {
   command.command?.();
 };
 
-tinykeys(window, {
-  ArrowUp: (e) => {
-    e.preventDefault();
-    setSelectedI((i) => i - 1);
-  },
-  ArrowDown: (e) => {
-    e.preventDefault();
-    setSelectedI((i) => i + 1);
-  },
-  Enter: (e) => {
-    e.preventDefault();
-    const selected = filteredCommands()[selectedI()];
-    runCommand(selected);
-  },
+const keys: Record<string, () => void> = {
+  ArrowUp: () => setSelectedI((i) => i - 1),
+  ArrowDown: () => setSelectedI((i) => i + 1),
+  Enter: () => runCommand(filteredCommands()[selectedI()]),
+};
+window.addEventListener("keydown", (e) => {
+  if (e.shiftKey || e.metaKey || e.altKey || e.ctrlKey) return; // plain keys only
+  const action = keys[e.key];
+  if (!action) return;
+  e.preventDefault();
+  action();
 });
 
 const PinWarning = () => {
@@ -154,23 +151,23 @@ const App = () => {
           />
         </div>
         <ul class="list">
-          <InfiniteScroll
-            loadingMessage={<></>}
-            each={filteredCommands()}
-            hasMore={true}
-            next={() => setScrollIndex(scrollIndex() * 2)}
-          >
+          <For each={filteredCommands()}>
             {(command, i) => {
               const isSelected = createMemo(() => i() === selectedI());
               return (
                 <Entry
                   isSelected={isSelected()}
-                  keyResults={matches()[i()]}
+                  highlights={matches()[i()]?.highlights ?? []}
                   command={command}
                 />
               );
             }}
-          </InfiniteScroll>
+          </For>
+          {/* near the end of the list: show more */}
+          <div
+            class="more"
+            ref={(el) => onVisible(el, () => setScrollIndex(scrollIndex() * 2))}
+          />
         </ul>
       </div>
       <PinWarning />

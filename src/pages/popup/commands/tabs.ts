@@ -6,7 +6,7 @@ import { Command } from "./general";
 
 const KEYWORD = "t";
 
-const commands = createLazyResource<Command[]>([], async () => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   const allTabs = await chrome.tabs.query({});
   return allTabs.map(({ title, url, id, windowId }) => {
     url ||= "";
@@ -34,7 +34,7 @@ const base: Command[] = [
   },
 ];
 
-export default function switchTabSuggestions(): Command[] {
+export default function switchTabSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

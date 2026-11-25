@@ -49,12 +49,12 @@ const base: Command[] = [
   },
 ];
 
-const commands = createLazyResource([], async () => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   const root = await chrome.bookmarks.getTree();
   return traverse(root);
 });
 
-export default function bookmarkThisSuggestions(): Command[] {
+export default function bookmarkThisSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

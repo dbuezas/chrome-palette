@@ -2,48 +2,43 @@
 import "./Entry.scss";
 
 import { Show, createEffect, createMemo } from "solid-js";
-import twas from "twas";
 
 import { runCommand } from "./App";
 import Keyword from "./Keyword";
 import Shortcut from "./Shortcut";
 import { Command } from "./commands/general";
+import { highlight } from "./search/highlight";
+import type { Match } from "./search/search";
 import { parsedInput } from "./util/signals";
+import timeAgo from "./util/time-ago";
 
+let faviconBase: string | undefined;
 export function faviconURL(u?: string) {
   if (!u) return u;
-  const url = new URL(chrome.runtime.getURL("/_favicon/"));
-  url.searchParams.set("pageUrl", u);
-  url.searchParams.set("size", "32");
-  return url.toString();
+  faviconBase ??= chrome.runtime.getURL("/_favicon/?size=32&pageUrl=");
+  return faviconBase + encodeURIComponent(u);
 }
 
 export default function Entry(props: {
   isSelected: boolean;
   command: Command;
-  keyResults: Fuzzysort.KeysResult<Command>;
+  highlights: Match["highlights"];
 }) {
   const title = createMemo(() => {
     const txt = props.command.title || "";
     if (!parsedInput().query) return txt;
-    const r = props.keyResults[0].highlight((t) => <b>{t}</b>);
-    if (r.length === 0) return txt;
-    return r;
+    return highlight(txt, props.highlights[0]);
   });
   const subtitle = createMemo(() => {
     const txt = props.command.subtitle || "";
     if (!parsedInput().query) return txt;
-    const r = props.keyResults[1].highlight((t) => <b>{t}</b>);
-    if (r.length === 0) return txt;
-    return r;
+    return highlight(txt, props.highlights[1]);
   });
   const url = createMemo(() => {
     if (!("url" in props.command)) return "";
-    const txt = props.command.url;
+    const txt = props.command.url || "";
     if (!parsedInput().query) return txt;
-    const r = props.keyResults[2].highlight((t) => <b>{t}</b>);
-    if (r.length === 0) return txt;
-    return r;
+    return highlight(txt, props.highlights[2]);
   });
   return (
     <li
@@ -92,7 +87,7 @@ export default function Entry(props: {
             {url()}
           </Show>
           <Show when={props.command.lastVisitTime}>
-            {(time) => <span class="time_ago">{twas(time())}</span>}
+            {(time) => <span class="time_ago">{timeAgo(time())}</span>}
           </Show>
         </div>
       </div>

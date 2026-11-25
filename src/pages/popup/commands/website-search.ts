@@ -1,4 +1,9 @@
-import { matchCommand, parsedInput, setInput } from "~/util/signals";
+import {
+  inputIsCommand,
+  matchCommand,
+  parsedInput,
+  setInput,
+} from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
@@ -47,17 +52,18 @@ const base: Command[] = templates.map((template) => ({
 
 export default function websitesSuggestions(): Command[] {
   for (const template of templates) {
-    const { isMatch, query } = matchCommand(template.keyword);
-    if (isMatch)
+    if (matchCommand(template.keyword).isMatch) {
+      // only read the query here, so other modes don't re-run on each keystroke
+      const { query } = parsedInput();
       return [
         {
           title: `Search ${template.title}: ${query}`,
           url: template.url(query),
         },
       ];
+    }
   }
 
-  const { isCommand } = parsedInput();
-  if (isCommand) return [];
+  if (inputIsCommand()) return [];
   return base;
 }

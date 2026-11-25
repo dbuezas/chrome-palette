@@ -1,4 +1,4 @@
-import { createLazyResource, parsedInput } from "~/util/signals";
+import { createLazyResource, inputIsCommand } from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
@@ -25,7 +25,6 @@ const commands = createLazyResource(baseCommands, async () => {
 });
 
 export default function audibleTabSuggestions(): Command[] {
-  const { isCommand } = parsedInput();
-  if (isCommand) return [];
-  return commands();
+  if (inputIsCommand()) return [];
+  return commands() ?? baseCommands;
 }

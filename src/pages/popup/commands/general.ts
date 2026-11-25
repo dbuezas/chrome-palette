@@ -1,6 +1,6 @@
 // adapted from https://github.com/ssundarraj/commander/blob/master/src/js/actions.js
 import { resetHistory } from "~/util/last-used";
-import { inputSignal, parsedInput } from "~/util/signals";
+import { inputIsCommand, inputSignal } from "~/util/signals";
 
 import { isTruthy } from "../util/isTruthy";
 
@@ -473,7 +473,6 @@ const base: Command[] = [
 ];
 
 export default function generalSuggestions(): Command[] {
-  const { isCommand } = parsedInput();
-  if (isCommand) return [];
+  if (inputIsCommand()) return [];
   return base;
 }

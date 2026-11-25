@@ -5,7 +5,7 @@ import { Command } from "./general";
 
 const KEYWORD = "e";
 
-const commands = createLazyResource<Command[]>([], async (setVal) => {
+const commands = createLazyResource<Command[]>(undefined, async (setVal) => {
   return (await chrome.management.getAll()).map(
     ({ name, icons, id, enabled, version, description }) => {
       return {
@@ -34,7 +34,7 @@ const base: Command[] = [
   },
 ];
 
-export default function extensionSuggestions(): Command[] {
+export default function extensionSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];
