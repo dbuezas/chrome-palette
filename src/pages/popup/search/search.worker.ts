@@ -1,8 +1,11 @@
-import fuzzysort from "fuzzysort";
+import fuzzysort, {
+  type Prepared as FuzzyPrepared,
+  type Result,
+} from "fuzzysort";
 
 import type { FromWorker, ToWorker } from "./protocol";
 
-type Prepared = Fuzzysort.Prepared | undefined;
+type Prepared = FuzzyPrepared | undefined;
 type Target = { pos: number; t: Prepared; s: Prepared; u: Prepared };
 
 const prepare = (text?: string) => (text ? fuzzysort.prepare(text) : undefined);
@@ -46,13 +49,12 @@ const step = () => {
   const { req } = job;
   const end = Math.min(job.done + CHUNK, targets.length);
   const found = fuzzysort.go(req.query, targets.slice(job.done, end), {
-    threshold: -10000, // don't return bad results
+    threshold: 0.3, // don't return bad results (0.5 drops abbreviations like "rld tab")
     limit: req.limit,
     keys: ["t", "s", "u"],
   });
   // a key that didn't match has no indexes
-  const ix = (r: Fuzzysort.Result) =>
-    r.indexes.length ? r.indexes : undefined;
+  const ix = (r: Result) => (r.indexes.length ? r.indexes : undefined);
   const hits = found.map((r) => ({
     score: r.score,
     row: [r.obj.pos, ix(r[0]), ix(r[1]), ix(r[2])] as Row,

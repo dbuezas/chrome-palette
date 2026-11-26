@@ -46,7 +46,7 @@ test("fuzzy search: results and highlighted letters", async () => {
     );
   await setInput(page, "rld tab");
   assert.deepEqual(await html(), [
-    "<b>R</b>e<b>l</b>oa<b>d</b> <b>Tab</b>",
+    "<b>R</b>e<b>l</b>oa<b>d Tab</b>",
     "<b>R</b>e<b>l</b>oa<b>d</b> All <b>Tab</b>s",
   ]);
   await setInput(page, "settings priv");
@@ -56,6 +56,15 @@ test("fuzzy search: results and highlighted letters", async () => {
     ),
     "chrome://<b>settings</b>/<b>priv</b>acy"
   );
+  await page.close();
+});
+
+test("bad matches are left out, abbreviations still match", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "mute");
+  assert.deepEqual(await titles(page), ["Mute/Unmute Tab"]);
+  await setInput(page, "dl");
+  assert.ok((await titles(page)).includes("Open Downloads"));
   await page.close();
 });
 
