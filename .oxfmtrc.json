@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "arrowParens": "always",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "dist",
+    ".cache",
+    "bun.lock"
+  ],
+  "sortImports": {
+    "groups": [
+      "side_effect_style",
+      [
+        "builtin",
+        "external"
+      ],
+      "internal",
+      [
+        "parent",
+        "sibling",
+        "index"
+      ],
+      "unknown"
+    ],
+    "ignoreCase": false
+  }
+}

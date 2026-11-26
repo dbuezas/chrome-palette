@@ -1,5 +1,5 @@
 // render inside top level Solid component
-import "./Entry.scss";
+import "./Entry.css";
 
 import { Show, createEffect, createMemo } from "solid-js";
 
@@ -46,7 +46,7 @@ export default function Entry(props: {
       classList={{
         selected: props.isSelected,
       }}
-      onclick={() => {
+      onClick={() => {
         runCommand(props.command);
       }}
       ref={(el) => {

@@ -1,6 +1,6 @@
 // The options page: custom website searches.
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, test } from "vitest";
 
 import {
   badge,
@@ -13,8 +13,8 @@ import {
 } from "./helpers.mjs";
 
 let ctx;
-before(async () => (ctx = await launch()));
-after(() => ctx.browser.close());
+beforeAll(async () => (ctx = await launch()));
+afterAll(() => ctx.browser.close());
 
 const click = (page, text) =>
   page.evaluate(

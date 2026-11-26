@@ -1,6 +1,6 @@
 // The "xx>" modes: badge, loading, history, recently closed, tabs.
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, test } from "vitest";
 
 import {
   badge,
@@ -14,8 +14,8 @@ import {
 } from "./helpers.mjs";
 
 let ctx;
-before(async () => (ctx = await launch()));
-after(() => ctx.browser.close());
+beforeAll(async () => (ctx = await launch()));
+afterAll(() => ctx.browser.close());
 
 test("a mode shows a badge; Backspace deletes the > like plain text", async () => {
   const page = await openPopup(ctx);

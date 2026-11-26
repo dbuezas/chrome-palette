@@ -26,7 +26,6 @@ const traverse = (
     });
 };
 const commands = createLazyResource<Command[]>(undefined, async () => {
-  ("fetching bookmarks");
   const root = await chrome.bookmarks.getTree();
   return traverse(root);
 });

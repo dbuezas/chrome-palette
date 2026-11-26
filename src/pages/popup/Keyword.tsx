@@ -1,4 +1,4 @@
-import "./Keyword.scss";
+import "./Keyword.css";
 
 import { Show } from "solid-js";
 

@@ -15,7 +15,7 @@ li.Entry {
   &:not(.selected):hover {
     background-color: var(--entry-hover-background-color);
   }
-  img {
+  & img {
     margin-top: 11px;
     margin-right: 6px;
     width: 16px;
@@ -30,7 +30,7 @@ li.Entry {
     flex-grow: 1;
     flex-basis: calc(100% - 200px);
     padding: 10px 0;
-    b {
+    & b {
       color: var(--entry-matched-text);
       font-weight: 400;
     }

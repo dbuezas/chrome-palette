@@ -94,15 +94,16 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Made using SolidJS
 
 ```bash
-npm install
-npm start
+bun install
+bun start   # rebuilds dist/ on changes
+bun run test  # builds, then runs the tests in Chrome for Testing
 ```
 
 > PRs welcome!
 
 ## Full Manual testing
 
-Import the `dist` folder as an unpacked extension in chrome. This folder is rebuilt on changes when using `npm start`
+Import the `dist` folder as an unpacked extension in chrome. This folder is rebuilt on changes when using `bun start`
 
 ## History
 

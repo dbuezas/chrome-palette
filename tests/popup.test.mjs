@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { afterAll, beforeAll, test } from "vitest";
 
 import {
   launch,
@@ -12,8 +12,8 @@ import {
 } from "./helpers.mjs";
 
 let ctx;
-before(async () => (ctx = await launch()));
-after(() => ctx.browser.close());
+beforeAll(async () => (ctx = await launch()));
+afterAll(() => ctx.browser.close());
 
 test("recently used commands come first, in order of use", async () => {
   const page = await openPopup(ctx);
@@ -107,12 +107,10 @@ test("rows show a favicon and how long ago", async () => {
   await setInput(page, "h>");
   await wait(200);
   const rows = await page.$$eval("li.Entry", (l) =>
-    l
-      .slice(0, 3)
-      .map((e) => ({
-        img: e.querySelector("img")?.naturalWidth,
-        ago: e.querySelector(".time_ago")?.textContent,
-      }))
+    l.slice(0, 3).map((e) => ({
+      img: e.querySelector("img")?.naturalWidth,
+      ago: e.querySelector(".time_ago")?.textContent,
+    }))
   );
   assert.deepEqual(
     rows.map((r) => r.ago),
