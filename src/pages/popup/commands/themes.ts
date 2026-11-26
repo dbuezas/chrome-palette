@@ -1,15 +1,11 @@
 import { createEffect, createMemo, createSignal } from "solid-js";
 
-import {
-  createStoredSignal,
-  defineMode,
-  matchCommand,
-  setInput,
-} from "~/util/signals";
+import { BuiltinKeyword } from "~/util/modes";
+import { createStoredSignal, matchCommand, setInput } from "~/util/signals";
 
 import { Command } from "./general";
 
-const KEYWORD = defineMode("theme", "Themes");
+const KEYWORD: BuiltinKeyword = "theme";
 
 const THEMES = ["Set by OS", "Dark", "Light"] as const;
 type Theme = (typeof THEMES)[number];

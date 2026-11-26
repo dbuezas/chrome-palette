@@ -1,15 +1,11 @@
+import { BuiltinKeyword } from "~/util/modes";
 import niceUrl from "~/util/nice-url";
-import {
-  createLazyResource,
-  defineMode,
-  matchCommand,
-  setInput,
-} from "~/util/signals";
+import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = defineMode("r", "Recently closed");
+const KEYWORD: BuiltinKeyword = "r";
 
 const restore = (sessionId?: string) => async () => {
   await chrome.sessions.restore(sessionId);

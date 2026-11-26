@@ -1,5 +1,7 @@
 import { Setter, createEffect, createMemo, createSignal } from "solid-js";
 
+import { BUILTIN_MODES } from "./modes";
+
 export const inputSignal = createSignal("");
 
 export const [input, setInput] = inputSignal;
@@ -18,9 +20,9 @@ export const parsedInput = createMemo(() => {
 export const inputKeyword = createMemo(() => parsedInput().keyword);
 export const inputIsCommand = createMemo(() => parsedInput().isCommand);
 
-// Names of the "xx>" modes, for the badge in the input. Each mode registers
-// its name where it defines its keyword, so there is one place for both.
-const modeNames = new Map<string, string>();
+// Names of the "xx>" modes, for the badge in the input: the built-in ones,
+// plus the website searches, which register theirs with defineMode.
+const modeNames = new Map<string, string>(Object.entries(BUILTIN_MODES));
 export const defineMode = (keyword: string, name: string) => {
   modeNames.set(keyword, name);
   return keyword;

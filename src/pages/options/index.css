@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+  --error: #c62828;
+  --accent: #1a73e8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --error: #ff8a80;
+    --accent: #8ab4f8;
+  }
+}
+body {
+  margin: 0;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+main {
+  margin: 40px auto;
+  padding: 0 20px;
+  max-width: 900px;
+}
+h1 {
+  font-weight: 500;
+  font-size: 22px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  padding: 6px 4px;
+  font-weight: 500;
+  text-align: left;
+}
+td {
+  padding: 4px;
+}
+input {
+  box-sizing: border-box;
+  padding: 6px 8px;
+  width: 100%;
+  font: inherit;
+}
+input.keyword {
+  width: 80px;
+}
+td:nth-child(3) {
+  width: 60%;
+}
+tr.error td {
+  padding-top: 0;
+  color: var(--error);
+}
+button {
+  cursor: pointer;
+  padding: 6px 12px;
+  font: inherit;
+}
+button.primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: white;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.spacer {
+  flex: 1;
+}
+.note {
+  opacity: 0.7;
+}
