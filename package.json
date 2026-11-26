@@ -23,7 +23,7 @@
     "dev:nodemon": "nodemon",
     "analyse-bundle": "npx vite-bundle-visualizer",
     "upgrade-deps": "npx npm-upgrade",
-    "test": "jest"
+    "test": "vite build && node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -50,6 +50,7 @@
     "postcss": "^8.4.28",
     "prettier": "^3.0.2",
     "prettier-plugin-css-order": "^2.0.0",
+    "puppeteer-core": "24",
     "sass": "1.66.1",
     "solid-devtools": "^0.27.7",
     "ts-loader": "9.4.4",

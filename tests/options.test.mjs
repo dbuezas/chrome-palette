@@ -1,0 +1,105 @@
+// The options page: custom website searches.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+import {
+  badge,
+  launch,
+  openPopup,
+  recordOpenedUrls,
+  setInput,
+  titles,
+  wait,
+} from "./helpers.mjs";
+
+let ctx;
+before(async () => (ctx = await launch()));
+after(() => ctx.browser.close());
+
+const click = (page, text) =>
+  page.evaluate(
+    (text) =>
+      [...document.querySelectorAll("button")]
+        .find((b) => b.textContent === text)
+        .click(),
+    text
+  );
+const errors = (page) =>
+  page.$$eval("tr.error", (l) => l.map((e) => e.textContent));
+const saveButton = (page) =>
+  page.evaluate(() => {
+    const b = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent === "Save"
+    );
+    return b ? (b.disabled ? "disabled" : "enabled") : "saved";
+  });
+const lastRowInput = async (page, n) =>
+  (await (await page.$$("tbody tr:not(.error)")).at(-1).$$("input"))[n];
+
+test("the palette command opens the options page", async () => {
+  const popup = await openPopup(ctx);
+  await setInput(popup, "configure website searches");
+  await popup.keyboard.press("Enter");
+  const target = await ctx.browser.waitForTarget(
+    (t) => t.url() === ctx.url("options"),
+    { timeout: 5000 }
+  );
+  await (await target.page()).close();
+  await popup.close();
+});
+
+test("add a search, with checks, save it, and use it in the palette", async () => {
+  const page = await ctx.browser.newPage();
+  await page.goto(ctx.url("options"));
+  await page.waitForSelector("tbody tr");
+  assert.equal(await saveButton(page), "saved");
+
+  await click(page, "Add a search");
+  await (await lastRowInput(page, 0)).type("GitHub");
+  await (await lastRowInput(page, 1)).type("h");
+  await (await lastRowInput(page, 2)).type("https://github.com/search?q=");
+  assert.deepEqual(await errors(page), [
+    'The keyword "h" is already used by History.',
+  ]);
+  assert.equal(await saveButton(page), "disabled");
+
+  await (await lastRowInput(page, 1)).type("ub");
+  assert.deepEqual(await errors(page), [
+    "The URL needs %s where the search text goes.",
+  ]);
+  await (await lastRowInput(page, 2)).type("%s");
+  assert.deepEqual(await errors(page), []);
+  await click(page, "Save");
+  await wait(50);
+  assert.equal(await saveButton(page), "saved");
+
+  const popup = await openPopup(ctx, { script: recordOpenedUrls });
+  await setInput(popup, "HUB>solid js");
+  assert.equal(await badge(popup), "GitHub >");
+  assert.equal((await titles(popup))[0], "Search GitHub: solid js");
+  await popup.keyboard.press("Enter");
+  assert.deepEqual(await popup.evaluate(() => window.__opened), [
+    "https://github.com/search?q=solid%20js",
+  ]);
+  await popup.close();
+
+  await click(page, "Reset to defaults");
+  await click(page, "Save");
+  await wait(50);
+  assert.equal(await page.$$eval("tbody tr:not(.error)", (l) => l.length), 4);
+  await page.close();
+});
+
+test("bad URLs are refused", async () => {
+  const page = await ctx.browser.newPage();
+  await page.goto(ctx.url("options"));
+  await page.waitForSelector("tbody tr");
+  await click(page, "Add a search");
+  await (await lastRowInput(page, 0)).type("FTP");
+  await (await lastRowInput(page, 1)).type("ftp");
+  await (await lastRowInput(page, 2)).type("ftp://example.com/?q=%s");
+  assert.deepEqual(await errors(page), [
+    "The URL must start with https:// or http://.",
+  ]);
+  await page.close();
+});

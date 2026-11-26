@@ -1,0 +1,164 @@
+// The "xx>" modes: badge, loading, history, recently closed, tabs.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+import {
+  badge,
+  inputState,
+  launch,
+  manyVisits,
+  openPopup,
+  setInput,
+  titles,
+  wait,
+} from "./helpers.mjs";
+
+let ctx;
+before(async () => (ctx = await launch()));
+after(() => ctx.browser.close());
+
+test("a mode shows a badge; Backspace deletes the > like plain text", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "h>");
+  assert.equal(await badge(page), "History >");
+  assert.deepEqual(await inputState(page), { value: "", caret: 0 });
+
+  await page.keyboard.press("Backspace");
+  assert.equal(await badge(page), null);
+  assert.deepEqual(await inputState(page), { value: "h", caret: 1 });
+
+  await setInput(page, "h>git");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Backspace");
+  assert.deepEqual(await inputState(page), { value: "hgit", caret: 1 });
+
+  await page.type("input", ">"); // back into the mode, caret stays before "git"
+  assert.equal(await badge(page), "History >");
+  assert.deepEqual(await inputState(page), { value: "git", caret: 0 });
+
+  await setInput(page, "foo>bar"); // unknown mode: no badge
+  assert.equal(await badge(page), null);
+  assert.equal((await inputState(page)).value, "foo>bar");
+  await page.close();
+});
+
+test("typing a mode never shows an empty list, not even for a frame", async () => {
+  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>"]) {
+    const page = await openPopup(ctx, { history: manyVisits(50) });
+    await page.evaluate(async () => {
+      if ((await chrome.bookmarks.search({})).length === 0)
+        await chrome.bookmarks.create({
+          parentId: "1",
+          title: "a bookmark",
+          url: "https://example.com/",
+        });
+      if ((await chrome.sessions.getRecentlyClosed()).length === 0) {
+        const tab = await chrome.tabs.create({
+          url: "data:text/html,<title>closed</title>",
+          active: false,
+        });
+        await new Promise((r) => setTimeout(r, 300));
+        await chrome.tabs.remove(tab.id);
+      }
+    });
+    await wait(300);
+    const emptyFrames = await page.evaluate(
+      (mode) =>
+        new Promise((resolve) => {
+          const input = document.querySelector("input");
+          input.value = mode;
+          input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+          let frames = 0;
+          let empty = 0;
+          const tick = () => {
+            frames++;
+            if (document.querySelectorAll("li.Entry").length === 0) empty++;
+            if (frames > 20) return resolve(empty);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+      mode
+    );
+    assert.equal(emptyFrames, 0, `empty frames after typing ${mode}`);
+    await page.close();
+  }
+});
+
+test("history: loads all of it, also past empty days and busy days", async () => {
+  const busyDay = manyVisits(3000, 0.1); // 3000 visits in 5 hours
+  const old = Array.from({ length: 100 }, (_, i) => [
+    `Old visit ${i}`,
+    `https://old.example/${i}`,
+    60 * 24 * 10 + i,
+  ]); // 10 days ago
+  const page = await openPopup(ctx, { history: [...busyDay, ...old] });
+  await setInput(page, "h>");
+  await page.waitForFunction(() => window.__history.calls > 2);
+  await wait(300);
+  await setInput(page, "h>Page 2999");
+  assert.equal((await titles(page))[0], "Page 2999 over");
+  await setInput(page, "h>old visit 99");
+  assert.equal((await titles(page))[0], "Old visit 99");
+  await page.close();
+});
+
+test("r> lists recently closed tabs and windows, Enter restores one", async () => {
+  const page = await openPopup(ctx);
+  await page.evaluate(async () => {
+    const mk = (t) => "data:text/html,<title>" + t + "</title>" + t;
+    for (const t of ["Alpha page", "Beta page"]) {
+      const tab = await chrome.tabs.create({ url: mk(t), active: false });
+      await new Promise((r) => setTimeout(r, 300));
+      await chrome.tabs.remove(tab.id);
+    }
+    const win = await chrome.windows.create({
+      url: [mk("Win one"), mk("Win two")],
+    });
+    await new Promise((r) => setTimeout(r, 500));
+    await chrome.windows.remove(win.id);
+  });
+  await page.reload();
+  await page.waitForSelector("li.Entry");
+  await setInput(page, "r>");
+  assert.equal(await badge(page), "Recently closed >");
+  assert.deepEqual((await titles(page)).slice(0, 3), [
+    "Window with 2 tabs",
+    "Beta page",
+    "Alpha page",
+  ]);
+  await page.type("input", "beta");
+  await wait(150);
+  await page.keyboard.press("Enter").catch(() => {}); // the popup closes itself
+  await wait(800);
+  const open = await Promise.all(
+    (await ctx.browser.pages()).map((p) => p.title())
+  );
+  assert.ok(open.includes("Beta page"), "Beta page is open again");
+});
+
+test("t>: Cmd+Backspace closes the selected tab and keeps the popup open", async () => {
+  const page = await openPopup(ctx);
+  await page.evaluate(async () => {
+    for (const t of ["Tab one", "Tab two"])
+      await chrome.tabs.create({
+        url: "data:text/html,<title>" + t + "</title>x",
+        active: false,
+      });
+  });
+  await wait(500);
+  await page.bringToFront();
+  await setInput(page, "t>tab two");
+  assert.equal((await titles(page))[0], "Tab two");
+  await page.keyboard.down("Meta");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.up("Meta");
+  await wait(400);
+  const open = await page.evaluate(async () =>
+    (await chrome.tabs.query({})).map((t) => t.title)
+  );
+  assert.ok(!open.includes("Tab two") && open.includes("Tab one"));
+  assert.equal(await badge(page), "Tabs >");
+  assert.deepEqual(await titles(page), []); // the list was fetched again
+  await page.close();
+});

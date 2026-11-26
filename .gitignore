@@ -3,6 +3,7 @@
 
 # testing
 /coverage
+/.cache
 
 # build
 /dist
