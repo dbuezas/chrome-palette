@@ -111,6 +111,15 @@ const keys: Record<string, () => void> = {
   Enter: () => runCommand(filteredCommands()[selectedI()]),
 };
 window.addEventListener("keydown", (e) => {
+  // Cmd+Backspace (Ctrl+Backspace) removes the selected row, if it can (tabs)
+  if (e.key === "Backspace" && (e.metaKey || e.ctrlKey) && !e.altKey) {
+    const remove = filteredCommands()[selectedI()]?.remove;
+    if (remove) {
+      e.preventDefault();
+      remove();
+    }
+    return;
+  }
   if (e.shiftKey || e.metaKey || e.altKey || e.ctrlKey) return; // plain keys only
   const action = keys[e.key];
   if (!action) return;
@@ -174,6 +183,9 @@ const App = () => {
               const prefix = modePrefix();
               if (
                 e.key === "Backspace" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.altKey &&
                 prefix &&
                 el.selectionStart === 0 &&
                 el.selectionEnd === 0

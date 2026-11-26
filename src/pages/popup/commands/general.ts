@@ -13,6 +13,7 @@ export type Command = {
   icon?: string;
   command?: () => unknown;
   url?: string;
+  remove?: () => unknown; // Cmd+Backspace (Ctrl+Backspace) on the selected row
 };
 
 const [, setInputValue] = inputSignal;

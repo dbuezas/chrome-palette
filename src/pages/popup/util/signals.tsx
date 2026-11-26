@@ -43,7 +43,7 @@ export const createLazyResource = <T,>(
 ) => {
   const [val, setVal] = createSignal<T | undefined>(initialValue);
   let fetched = false;
-  return () => {
+  const read = () => {
     if (!fetched) {
       fetched = true;
       // a microtask, not a frame later; and not inside the memo reading it
@@ -51,6 +51,9 @@ export const createLazyResource = <T,>(
     }
     return val();
   };
+  // fetch again, e.g. after changing what the data comes from
+  const refetch = () => fetcher(setVal).then(setVal);
+  return Object.assign(read, { refetch });
 };
 
 export const createStoredSignal = <T,>(key: string, defaultValue: T) => {

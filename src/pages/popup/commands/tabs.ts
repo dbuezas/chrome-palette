@@ -10,6 +10,7 @@ import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
 const KEYWORD = defineMode("t", "Tabs");
+const isMac = /Mac/.test(navigator.platform);
 
 const commands = createLazyResource<Command[]>(undefined, async () => {
   const allTabs = await chrome.tabs.query({});
@@ -24,6 +25,10 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
         chrome.windows.update(windowId!, { focused: true });
         window.close();
       },
+      remove: async () => {
+        await chrome.tabs.remove(id!);
+        await commands.refetch(); // the list always comes from Chrome
+      },
     } satisfies Command;
   });
 });
@@ -31,6 +36,7 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
 const base: Command[] = [
   {
     title: "Search Tabs",
+    subtitle: `${isMac ? "⌘⌫" : "Ctrl+Backspace"} closes the selected tab`,
     command: async function () {
       setInput(KEYWORD + ">");
     },
