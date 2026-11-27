@@ -4,6 +4,17 @@
     display: flex;
     border-bottom: 0.5px solid var(--input-border-color);
     padding: 0 20px;
+    .settings {
+      align-self: center;
+      cursor: pointer;
+      margin-left: 10px;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: 25px;
+      line-height: 1;
+    }
     .mode {
       flex-shrink: 0;
       align-self: center;

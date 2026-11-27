@@ -24,20 +24,8 @@ import websitesSuggestions from "./commands/website-search";
 import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
-import {
-  createStoredSignal,
-  inputMode,
-  inputSignal,
-  parsedInput,
-} from "./util/signals";
-
-const [shortcut, setShortcut] = createStoredSignal("_execute_action", "?");
-
-chrome.commands.getAll().then((commands) => {
-  const mainCommand = commands.find(({ name }) => name === "_execute_action");
-  if (mainCommand?.shortcut) setShortcut(mainCommand.shortcut);
-  else setShortcut("?");
-});
+import { openShortcutSettings, shortcut } from "./util/shortcut";
+import { inputMode, inputSignal, parsedInput } from "./util/signals";
 
 const [inputValue, setInputValue] = inputSignal;
 
@@ -197,12 +185,14 @@ const App = () => {
               }
             }}
           />
-          <Shortcut
-            onClick={() =>
-              chrome.tabs.create({ url: "chrome://extensions/shortcuts" })
-            }
-            keys={shortcut()}
-          />
+          <Shortcut onClick={openShortcutSettings} keys={shortcut()} />
+          <button
+            class="settings"
+            title="Settings: website searches"
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            ⚙
+          </button>
         </div>
         <ul class="list">
           <For each={filteredCommands()}>

@@ -1,5 +1,7 @@
 import { Index, Show, createMemo, createSignal } from "solid-js";
 
+import Shortcut from "~/Shortcut";
+import { openShortcutSettings, shortcut } from "~/util/shortcut";
 import {
   DEFAULT_SEARCHES,
   WebsiteSearch,
@@ -28,7 +30,16 @@ const Options = () => {
 
   return (
     <main>
-      <h1>Chrome Palette: website searches</h1>
+      <h1>Chrome Palette settings</h1>
+
+      <h2>Shortcut</h2>
+      <p class="shortcut">
+        <span>Open the palette with</span>
+        <Shortcut keys={shortcut()} onClick={openShortcutSettings} />
+        <button onClick={openShortcutSettings}>Change shortcut</button>
+      </p>
+
+      <h2>Website searches</h2>
       <p>
         In the palette, type a keyword and <kbd>&gt;</kbd> to search a site: for
         example <code>g&gt;cats</code> searches Google for “cats”. In the URL,{" "}

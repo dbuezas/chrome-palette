@@ -1,5 +1,7 @@
 import "./index.css";
 
+import "~/util/theme"; // applies the palette's theme to this page
+
 import { render } from "solid-js/web";
 
 import Option from "./Options";

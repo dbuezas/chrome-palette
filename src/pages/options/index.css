@@ -1,28 +1,33 @@
-:root {
-  color-scheme: light dark;
-  --error: #c62828;
-  --accent: #1a73e8;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --error: #ff8a80;
-    --accent: #8ab4f8;
-  }
-}
-body {
-  margin: 0;
-  font-size: 14px;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
+/* Same colors as the popup (theme.css); buttons look like its key chips. */
 main {
   margin: 40px auto;
   padding: 0 20px;
   max-width: 900px;
+  font-size: 14px;
 }
 h1 {
   font-weight: 500;
   font-size: 22px;
+}
+h2 {
+  margin-top: 32px;
+  border-bottom: 0.5px solid var(--input-border-color);
+  padding-bottom: 6px;
+  font-weight: 500;
+  font-size: 16px;
+}
+code,
+kbd {
+  color: var(--entry-matched-text);
+  font-family: ui-monospace, monospace;
+}
+p.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+p.shortcut .Shortcut > kbd:first-child {
+  margin-left: 0;
 }
 table {
   border-collapse: collapse;
@@ -38,9 +43,21 @@ td {
 }
 input {
   box-sizing: border-box;
+  outline: none;
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  background: transparent;
   padding: 6px 8px;
   width: 100%;
+  color: var(--text-color);
   font: inherit;
+}
+input:focus {
+  border-color: var(--entry-matched-text);
+}
+input::placeholder {
+  color: var(--text-color);
+  opacity: 0.4;
 }
 input.keyword {
   width: 80px;
@@ -50,17 +67,24 @@ td:nth-child(3) {
 }
 tr.error td {
   padding-top: 0;
-  color: var(--error);
+  color: var(--error-color);
 }
 button {
   cursor: pointer;
+  border: 1px solid var(--entry-selected-border-color);
+  border-radius: 4px;
+  background: var(--entry-selected-background-color);
   padding: 6px 12px;
+  color: var(--entry-selected-text-color);
   font: inherit;
 }
+button:hover {
+  border-color: var(--input-border-color);
+}
 button.primary {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: white;
+  border-color: var(--shortcut-border-color);
+  background: var(--shortcut-background-color);
+  color: var(--shortcut-text-color);
 }
 button:disabled {
   opacity: 0.5;

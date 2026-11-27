@@ -4,13 +4,6 @@
 
   &.clickable {
     cursor: pointer;
-    &::after {
-      vertical-align: sub;
-      margin-left: 10px;
-      content: "⚙";
-      font-size: 25px;
-      line-height: 0;
-    }
   }
   > kbd {
     display: inline-block;

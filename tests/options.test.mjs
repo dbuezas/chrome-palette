@@ -48,6 +48,21 @@ test("the palette command opens the options page", async () => {
   await popup.close();
 });
 
+test("the cog opens the options page; the shortcut keys open Chrome's shortcuts page", async () => {
+  const popup = await openPopup(ctx, { script: recordOpenedUrls });
+  await popup.click(".Shortcut");
+  assert.deepEqual(await popup.evaluate(() => window.__opened), [
+    "chrome://extensions/shortcuts",
+  ]);
+  await popup.click("button.settings");
+  const target = await ctx.browser.waitForTarget(
+    (t) => t.url() === ctx.url("options"),
+    { timeout: 5000 }
+  );
+  await (await target.page()).close();
+  await popup.close();
+});
+
 test("add a search, with checks, save it, and use it in the palette", async () => {
   const page = await ctx.browser.newPage();
   await page.goto(ctx.url("options"));
@@ -101,5 +116,26 @@ test("bad URLs are refused", async () => {
   assert.deepEqual(await errors(page), [
     "The URL must start with https:// or http://.",
   ]);
+  await page.close();
+});
+
+test("settings: shows the shortcut, links to change it, follows the theme", async () => {
+  const page = await ctx.browser.newPage();
+  await page.evaluateOnNewDocument(recordOpenedUrls);
+  await page.evaluateOnNewDocument(() =>
+    localStorage.setItem("theme", JSON.stringify("Light"))
+  );
+  await page.goto(ctx.url("options"));
+  await page.waitForSelector("tbody tr");
+  assert.equal(
+    await page.$eval("body", (b) => b.getAttribute("theme")),
+    "Light"
+  );
+  assert.ok(await page.$("p.shortcut .Shortcut kbd"), "shows the keys");
+  await click(page, "Change shortcut");
+  assert.deepEqual(await page.evaluate(() => window.__opened), [
+    "chrome://extensions/shortcuts",
+  ]);
+  await page.evaluate(() => localStorage.removeItem("theme"));
   await page.close();
 });
