@@ -6,6 +6,7 @@ export const BUILTIN_MODES = {
   bt: "Bookmark this tab",
   t: "Tabs",
   r: "Recently closed",
+  d: "Downloads",
   e: "Extensions",
   theme: "Themes",
 } as const;

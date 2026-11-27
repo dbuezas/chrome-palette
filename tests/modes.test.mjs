@@ -1,4 +1,4 @@
-// The "xx>" modes: badge, loading, history, recently closed, tabs.
+// The "xx>" modes: badge, loading, history, recently closed, tabs, downloads.
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test } from "vitest";
 
@@ -8,6 +8,7 @@ import {
   launch,
   manyVisits,
   openPopup,
+  recordOpenedUrls,
   setInput,
   titles,
   wait,
@@ -63,7 +64,7 @@ test("Tab completes the selected row's mode", async () => {
 });
 
 test("typing a mode never shows an empty list, not even for a frame", async () => {
-  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>"]) {
+  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>", "d>"]) {
     const page = await openPopup(ctx, { history: manyVisits(50) });
     await page.evaluate(async () => {
       if ((await chrome.bookmarks.search({})).length === 0)
@@ -180,5 +181,60 @@ test("t>: Cmd+Backspace closes the selected tab and keeps the popup open", async
   assert.ok(!open.includes("Tab two") && open.includes("Tab one"));
   assert.equal(await badge(page), "Tabs >");
   assert.deepEqual(await titles(page), []); // the list was fetched again
+  await page.close();
+});
+
+test("d> without the permission: one row to allow it", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "d>");
+  await wait(200);
+  assert.equal(await badge(page), "Downloads >");
+  assert.deepEqual(await titles(page), ["Allow access to your downloads"]);
+  await page.close();
+});
+
+test("d> lists downloads: Enter opens, Cmd+Backspace forgets one", async () => {
+  // a fake chrome.downloads, as if the permission was granted
+  const fake = `(() => {
+    const t = (min) => new Date(Date.now() - min * 60000).toISOString();
+    let items = [
+      { id: 1, filename: "/Users/me/Downloads/report.pdf", url: "https://example.com/report.pdf", startTime: t(5), state: "complete", exists: true },
+      { id: 2, filename: "/Users/me/Downloads/old.zip", url: "https://example.com/old.zip", startTime: t(60), state: "complete", exists: false },
+      { id: 3, filename: "/Users/me/Downloads/big.iso", url: "https://example.com/big.iso", startTime: t(90), state: "interrupted", exists: false },
+    ];
+    window.__downloads = { opened: [], erased: [] };
+    chrome.permissions.contains = async () => true;
+    chrome.downloads = {
+      search: async () => items.slice(),
+      open: async (id) => { window.__downloads.opened.push(id); },
+      erase: async ({ id }) => { window.__downloads.erased.push(id); items = items.filter((d) => d.id !== id); return [id]; },
+    };
+    window.close = () => {};
+  })()`;
+  const page = await openPopup(ctx, { script: recordOpenedUrls + fake });
+  await setInput(page, "d>");
+  await wait(200);
+  assert.deepEqual(await titles(page), ["report.pdf", "old.zip", "big.iso"]);
+  const subtitles = await page.$$eval("li.Entry", (l) =>
+    l.map((e) => e.querySelector(".subtitle").textContent)
+  );
+  assert.ok(subtitles[1].startsWith("Deleted"), subtitles[1]);
+  assert.ok(subtitles[2].startsWith("Failed"), subtitles[2]);
+
+  await page.keyboard.press("Enter"); // report.pdf exists: open it
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter"); // old.zip is gone: Chrome's downloads page
+  await wait(100);
+  assert.deepEqual(await page.evaluate(() => window.__downloads.opened), [1]);
+  assert.deepEqual(await page.evaluate(() => window.__opened), [
+    "chrome://downloads",
+  ]);
+
+  await page.keyboard.down("Meta");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.up("Meta");
+  await wait(200);
+  assert.deepEqual(await page.evaluate(() => window.__downloads.erased), [2]);
+  assert.deepEqual(await titles(page), ["report.pdf", "big.iso"]);
   await page.close();
 });
