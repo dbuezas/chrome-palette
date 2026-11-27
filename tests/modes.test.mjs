@@ -42,6 +42,26 @@ test("a mode shows a badge; Backspace deletes the > like plain text", async () =
   await page.close();
 });
 
+test("Tab completes the selected row's mode", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "search hist");
+  await page.keyboard.press("Tab");
+  await wait(100);
+  assert.equal(await badge(page), "History >");
+  assert.deepEqual(await inputState(page), { value: "", caret: 0 });
+  // the first row has no mode: Tab uses the first row that has one
+  await setInput(page, "rld tab");
+  assert.equal((await titles(page))[0], "Reload Tab");
+  await page.keyboard.press("Tab");
+  await wait(100);
+  assert.equal(await badge(page), "Recently closed >");
+  await setInput(page, "zzzzz"); // no row has a mode: Tab does nothing
+  await page.keyboard.press("Tab");
+  assert.equal(await badge(page), null);
+  assert.equal((await inputState(page)).value, "zzzzz");
+  await page.close();
+});
+
 test("typing a mode never shows an empty list, not even for a frame", async () => {
   for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>"]) {
     const page = await openPopup(ctx, { history: manyVisits(50) });

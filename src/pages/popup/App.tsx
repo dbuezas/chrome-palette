@@ -97,6 +97,14 @@ const keys: Record<string, () => void> = {
   ArrowUp: () => setSelectedI((i) => i - 1),
   ArrowDown: () => setSelectedI((i) => i + 1),
   Enter: () => runCommand(filteredCommands()[selectedI()]),
+  // Tab completes a mode: "hist" + Tab -> "h>". The selected row's mode,
+  // or else the first row that has one.
+  Tab: () => {
+    const rows = filteredCommands();
+    const keyword =
+      rows[selectedI()]?.keyword ?? rows.find((row) => row.keyword)?.keyword;
+    if (keyword) setInputValue(keyword);
+  },
 };
 window.addEventListener("keydown", (e) => {
   // Cmd+Backspace (Ctrl+Backspace) removes the selected row, if it can (tabs)
