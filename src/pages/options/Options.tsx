@@ -1,7 +1,8 @@
-import { Index, Show, createMemo, createSignal } from "solid-js";
+import { For, Index, Show, createMemo, createSignal } from "solid-js";
 
 import Shortcut from "~/Shortcut";
 import { openShortcutSettings, shortcut } from "~/util/shortcut";
+import { THEMES, setThemeConfig, themeConfig } from "~/util/theme";
 import {
   DEFAULT_SEARCHES,
   WebsiteSearch,
@@ -38,6 +39,33 @@ const Options = () => {
         <Shortcut keys={shortcut()} onClick={openShortcutSettings} />
         <button onClick={openShortcutSettings}>Change shortcut</button>
       </p>
+
+      <h2>Theme</h2>
+      <div class="themes">
+        <For each={THEMES}>
+          {(name) => (
+            // each button shows its theme's colors (see theme.css); "Set by
+            // OS" shows Dark and Light, split on a diagonal
+            <button
+              class="theme"
+              classList={{ selected: themeConfig() === name }}
+              onClick={() => setThemeConfig(name)}
+            >
+              <For each={name === "Set by OS" ? ["Dark", "Light"] : [name]}>
+                {(preview) => (
+                  <span class="preview" attr:theme={preview}>
+                    <span class="name">{name}</span>
+                    <span class="sample">
+                      <b>R</b>e<b>l</b>oa<b>d</b> tab <kbd>⌘</kbd>
+                      <kbd>R</kbd>
+                    </span>
+                  </span>
+                )}
+              </For>
+            </button>
+          )}
+        </For>
+      </div>
 
       <h2>Website searches</h2>
       <p>

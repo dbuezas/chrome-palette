@@ -139,3 +139,43 @@ test("settings: shows the shortcut, links to change it, follows the theme", asyn
   await page.evaluate(() => localStorage.removeItem("theme"));
   await page.close();
 });
+
+test("pick a theme in the settings; the palette lists the same themes", async () => {
+  const page = await ctx.browser.newPage();
+  await page.goto(ctx.url("options"));
+  await page.waitForSelector("button.theme");
+  // one name per button ("Set by OS" shows two previews, Dark and Light)
+  const names = await page.$$eval("button.theme", (l) =>
+    l.map((b) => b.querySelector(".name").textContent)
+  );
+  const autoPreviews = await page.$$eval(
+    "button.theme:first-child .preview",
+    (l) => l.map((e) => e.getAttribute("theme"))
+  );
+  assert.deepEqual(autoPreviews, ["Dark", "Light"]);
+  await page.evaluate(() =>
+    [...document.querySelectorAll("button.theme")]
+      .find((b) => b.textContent.startsWith("Dracula"))
+      .click()
+  );
+  await wait(50);
+  assert.equal(
+    await page.$eval("body", (b) => b.getAttribute("theme")),
+    "Dracula"
+  );
+  assert.equal(
+    await page.$eval("button.theme.selected .name", (e) => e.textContent),
+    "Dracula"
+  );
+
+  const popup = await openPopup(ctx);
+  assert.equal(
+    await popup.$eval("body", (b) => b.getAttribute("theme")),
+    "Dracula"
+  );
+  await setInput(popup, "theme>");
+  assert.deepEqual(await titles(popup), names);
+  await popup.close();
+  await page.evaluate(() => localStorage.removeItem("theme"));
+  await page.close();
+});

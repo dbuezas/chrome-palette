@@ -102,3 +102,53 @@ button:disabled {
 .note {
   opacity: 0.7;
 }
+.themes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+/* A theme button stacks its previews in one grid cell; each preview takes
+   its colors from its own theme attribute. */
+button.theme {
+  display: grid;
+  border: 1px solid var(--entry-selected-border-color);
+  border-radius: 6px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+button.theme.selected {
+  outline: 2px solid var(--entry-matched-text);
+  outline-offset: 1px;
+}
+button.theme .preview {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--app-background-color);
+  padding: 10px 12px;
+  color: var(--text-color);
+}
+/* "Set by OS": the second preview (Light) covers the triangle below the
+   diagonal from the top right corner to the bottom left one */
+button.theme .preview + .preview {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+button.theme .name {
+  font-weight: 500;
+}
+button.theme .sample b {
+  color: var(--entry-matched-text);
+  font-weight: normal;
+}
+button.theme .sample kbd {
+  margin-left: 3px;
+  border: 1px solid var(--shortcut-border-color);
+  border-radius: 4px;
+  background: var(--shortcut-background-color);
+  padding: 0 4px;
+  color: var(--shortcut-text-color);
+  font-size: 11px;
+  font-family: system-ui;
+}

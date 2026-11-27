@@ -6,7 +6,16 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 
 import { createStoredSignal } from "./signals";
 
-export const THEMES = ["Set by OS", "Dark", "Light"] as const;
+// Each theme is a block of colors in theme.css: no code, no cost.
+export const THEMES = [
+  "Set by OS",
+  "Dark",
+  "Light",
+  "Dracula",
+  "Nord",
+  "Gruvbox",
+  "Solarized Light",
+] as const;
 export type Theme = (typeof THEMES)[number];
 
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
