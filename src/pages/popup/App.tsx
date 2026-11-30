@@ -26,9 +26,12 @@ import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
 import { openShortcutSettings, shortcut } from "./util/shortcut";
-import { inputMode, inputSignal, parsedInput } from "./util/signals";
-
-const [inputValue, setInputValue] = inputSignal;
+import {
+  input as inputValue,
+  inputMode,
+  parsedInput,
+  setInput as setInputValue,
+} from "./util/signals";
 
 // In a "xx>" mode the input shows a badge with the mode's name and only the
 // query; the "h>" part stays in inputValue (the one source of truth).
@@ -145,12 +148,7 @@ const App = () => {
   });
   return (
     <>
-      <div
-        class="App"
-        onBlur={(e) => {
-          window.close();
-        }}
-      >
+      <div class="App" onBlur={() => window.close()}>
         <div class="input_wrap">
           <Show when={inputMode()}>
             {(name) => <span class="mode">{name()} &gt;</span>}

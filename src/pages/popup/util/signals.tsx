@@ -2,9 +2,7 @@ import { Setter, createEffect, createMemo, createSignal } from "solid-js";
 
 import { BUILTIN_MODES } from "./modes";
 
-export const inputSignal = createSignal("");
-
-export const [input, setInput] = inputSignal;
+export const [input, setInput] = createSignal("");
 
 export const parsedInput = createMemo(() => {
   const [match, keyword, query] = input().match(/^([a-zA-Z]+)>(.*)/) || [];
@@ -55,6 +53,8 @@ export const createLazyResource = <T,>(
   };
   // fetch again, e.g. after changing what the data comes from
   const refetch = () => fetcher(setVal).then(setVal);
+  // read is a getter, tracked wherever it is called
+  // oxlint-disable-next-line solid/reactivity
   return Object.assign(read, { refetch });
 };
 
@@ -63,10 +63,12 @@ export const createStoredSignal = <T,>(key: string, defaultValue: T) => {
   try {
     const stored = localStorage.getItem(key);
     if (stored !== null) initial = JSON.parse(stored);
-  } catch (e) {}
-  const signal = createSignal(initial);
+  } catch {
+    // not valid JSON: use the default
+  }
+  const [get, set] = createSignal(initial);
   createEffect(() => {
-    localStorage.setItem(key, JSON.stringify(signal[0]()));
+    localStorage.setItem(key, JSON.stringify(get()));
   }, true);
-  return signal;
+  return [get, set] as const;
 };

@@ -15,8 +15,9 @@ const copy = (list: WebsiteSearch[]) => list.map((s) => ({ ...s }));
 
 const Options = () => {
   // what is stored, and what is being edited; everything else derives from them
-  const [stored, setStored] = createSignal(loadSearches());
-  const [rows, setRows] = createSignal(copy(stored()));
+  const initial = loadSearches();
+  const [stored, setStored] = createSignal(initial);
+  const [rows, setRows] = createSignal(copy(initial));
   const errors = createMemo(() => validateSearches(rows()));
   const hasErrors = () => errors().some(Boolean);
   const changed = () => JSON.stringify(rows()) !== JSON.stringify(stored());

@@ -1,6 +1,6 @@
 // adapted from https://github.com/ssundarraj/commander/blob/master/src/js/actions.js
 import { resetHistory } from "~/util/last-used";
-import { inputIsCommand, inputSignal } from "~/util/signals";
+import { inputIsCommand, setInput as setInputValue } from "~/util/signals";
 
 import { isTruthy } from "../util/isTruthy";
 
@@ -15,8 +15,6 @@ export type Command = {
   url?: string;
   remove?: () => unknown; // Cmd+Backspace (Ctrl+Backspace) on the selected row
 };
-
-const [, setInputValue] = inputSignal;
 
 const getActiveTab = async () => {
   const windowId = chrome.windows.WINDOW_ID_CURRENT;

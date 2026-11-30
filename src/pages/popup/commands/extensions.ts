@@ -6,7 +6,7 @@ import { Command } from "./general";
 
 const KEYWORD: BuiltinKeyword = "e";
 
-const commands = createLazyResource<Command[]>(undefined, async (setVal) => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   return (await chrome.management.getAll()).map(
     ({ name, icons, id, enabled, version, description }) => {
       return {
