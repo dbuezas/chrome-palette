@@ -204,6 +204,26 @@ const base: Command[] = [
     },
   },
   {
+    title: "Close Duplicate Tabs",
+    subtitle:
+      "Same URL, in any window. Keeps the one you're on, or else a pinned one",
+    command: async function () {
+      const tabs = await chrome.tabs.query({});
+      const current = await getActiveTab();
+      // which tab of a URL to keep: lower is better
+      const rank = (t: chrome.tabs.Tab) =>
+        t.id === current.id ? 0 : t.active ? 1 : t.pinned ? 2 : 3;
+      const keep = new Map<string, chrome.tabs.Tab>();
+      for (const t of tabs) {
+        const kept = t.url && keep.get(t.url);
+        if (t.url && (!kept || rank(t) < rank(kept))) keep.set(t.url, t);
+      }
+      const extra = tabs.filter((t) => t.url && keep.get(t.url) !== t);
+      if (extra.length) await chrome.tabs.remove(extra.map(({ id }) => id!));
+      window.close();
+    },
+  },
+  {
     title: "Mute/Unmute Tab",
     command: async function () {
       const currentTab = await getActiveTab();

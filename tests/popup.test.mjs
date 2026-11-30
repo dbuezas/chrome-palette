@@ -178,3 +178,27 @@ test("web pages can't load files of the extension (can't detect it)", async () =
   assert.equal(result, "blocked");
   await page.close();
 });
+
+test("Close Duplicate Tabs keeps one tab per URL", async () => {
+  const page = await openPopup(ctx, { script: "window.close = () => {};" });
+  const url = (t) => "data:text/html,<title>" + t + "</title>" + t;
+  await page.evaluate(
+    async (urls) => {
+      for (const u of urls) await chrome.tabs.create({ url: u, active: false });
+    },
+    [url("A"), url("A"), url("A"), url("B"), url("B"), url("C")]
+  );
+  await wait(500);
+  await page.bringToFront();
+  await setInput(page, "close duplicate");
+  assert.equal((await titles(page))[0], "Close Duplicate Tabs");
+  await page.keyboard.press("Enter");
+  await wait(400);
+  const left = await page.evaluate(async () =>
+    (await chrome.tabs.query({})).map((t) => t.title)
+  );
+  for (const t of ["A", "B", "C"])
+    assert.equal(left.filter((x) => x === t).length, 1, `${t} in ${left}`);
+  assert.ok(left.includes("Popup"), "the current tab stays");
+  await page.close();
+});
