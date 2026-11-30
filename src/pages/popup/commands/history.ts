@@ -17,6 +17,14 @@ const PAGE = 2000;
 const commands = createLazyResource<Command[]>(undefined, async (setVal) => {
   const seen = new Set<string>();
   const list: Command[] = [];
+  // one function for all rows: deletes every visit to the page in Chrome,
+  // then the row from the list (reloading 100k rows would be slow)
+  const remove = async (row: Command) => {
+    await chrome.history.deleteUrl({ url: row.url! });
+    const i = list.indexOf(row);
+    if (i >= 0) list.splice(i, 1);
+    setVal(list.slice());
+  };
   let endTime = Date.now();
   let published = 0;
   for (;;) {
@@ -38,6 +46,8 @@ const commands = createLazyResource<Command[]>(undefined, async (setVal) => {
           title: title || "Untitled",
           lastVisitTime,
           url, // no icon: Entry makes it from the url, only for rows shown
+          removeLabel: "Delete from history",
+          remove,
         });
     }
     const oldest = page.at(-1)?.lastVisitTime;

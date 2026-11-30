@@ -12,7 +12,7 @@ const traverse = (
 ): Command[] => {
   return nodes
     .sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0))
-    .flatMap(({ children, url, title, dateAdded }) => {
+    .flatMap(({ id, children, url, title, dateAdded }) => {
       const path = breadcrumb ? breadcrumb + "/" + title : title;
       if (children) {
         return traverse(children, path);
@@ -22,6 +22,11 @@ const traverse = (
         title: `${title} > ${breadcrumb}`,
         lastVisitTime: dateAdded,
         url,
+        removeLabel: "Delete bookmark",
+        remove: async () => {
+          await chrome.bookmarks.remove(id);
+          await commands.refetch(); // the list always comes from Chrome
+        },
       };
     });
 };

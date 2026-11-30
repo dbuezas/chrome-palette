@@ -13,7 +13,10 @@ export type Command = {
   icon?: string;
   command?: () => unknown;
   url?: string;
-  remove?: () => unknown; // Cmd+Backspace (Ctrl+Backspace) on the selected row
+  // Shift+Backspace on the selected row; gets that row, so
+  // many rows can share one function
+  remove?: (row: Command) => unknown;
+  removeLabel?: string; // shown next to the keys on the selected row
 };
 
 const getActiveTab = async () => {

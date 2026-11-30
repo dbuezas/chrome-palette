@@ -19,4 +19,10 @@
     text-decoration: inherit;
     text-transform: uppercase;
   }
+  &.remove {
+    cursor: pointer;
+    color: var(--text-color);
+    white-space: nowrap;
+    opacity: 0.8;
+  }
 }

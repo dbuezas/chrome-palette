@@ -35,9 +35,13 @@ export async function launch() {
 // Each item: [title, url, minutes ago].
 export const fakeHistory = (items) => `(() => {
   const now = Date.now();
-  const all = ${JSON.stringify(items)}.map(([title, url, minutesAgo], i) =>
+  let all = ${JSON.stringify(items)}.map(([title, url, minutesAgo], i) =>
     ({ id: String(i), title, url, lastVisitTime: now - minutesAgo * 60000 }));
-  window.__history = { calls: 0 };
+  window.__history = { calls: 0, deleted: [] };
+  chrome.history.deleteUrl = async ({ url }) => {
+    window.__history.deleted.push(url);
+    all = all.filter((h) => h.url !== url);
+  };
   chrome.history.search = async ({ startTime = 0, endTime = Date.now(), maxResults = 100 }) => {
     window.__history.calls++;
     await new Promise((r) => setTimeout(r, 2));

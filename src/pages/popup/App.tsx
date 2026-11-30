@@ -111,16 +111,24 @@ const keys: Record<string, () => void> = {
     if (keyword) setInputValue(keyword);
   },
 };
+// Shift+Backspace (or Shift+Delete) removes the selected row, if it can
+// (close a tab...). Shift+Backspace is just Backspace in text on every OS,
+// so it takes nothing away; Cmd/Ctrl+Backspace delete a line or a word.
+// Capture phase: it is decided here, before the input sees the key.
+window.addEventListener(
+  "keydown",
+  (e) => {
+    const removeKey = e.key === "Backspace" || e.key === "Delete";
+    if (!removeKey || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+    const row = filteredCommands()[selectedI()];
+    if (!row?.remove) return; // a plain Backspace then
+    e.preventDefault();
+    e.stopPropagation();
+    row.remove(row);
+  },
+  true
+);
 window.addEventListener("keydown", (e) => {
-  // Cmd+Backspace (Ctrl+Backspace) removes the selected row, if it can (tabs)
-  if (e.key === "Backspace" && (e.metaKey || e.ctrlKey) && !e.altKey) {
-    const remove = filteredCommands()[selectedI()]?.remove;
-    if (remove) {
-      e.preventDefault();
-      remove();
-    }
-    return;
-  }
   if (e.shiftKey || e.metaKey || e.altKey || e.ctrlKey) return; // plain keys only
   const action = keys[e.key];
   if (!action) return;

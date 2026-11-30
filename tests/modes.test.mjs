@@ -124,6 +124,52 @@ test("history: loads all of it, also past empty days and busy days", async () =>
   await page.close();
 });
 
+const shiftBackspace = async (page) => {
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.up("Shift");
+  await wait(300);
+};
+const removeHint = (page) =>
+  page.$eval("li.Entry.selected .Shortcut.remove", (e) => e.textContent);
+
+test("h>: Shift+Backspace deletes the page from the history", async () => {
+  const page = await openPopup(ctx, { history: manyVisits(3) });
+  await setInput(page, "h>page 1");
+  assert.equal((await titles(page))[0], "Page 1 dog");
+  assert.equal(await removeHint(page), "Delete from history⇧⌫");
+  await shiftBackspace(page);
+  assert.deepEqual(await page.evaluate(() => window.__history.deleted), [
+    "https://site1.com/quick/1",
+  ]);
+  await setInput(page, "h>");
+  await wait(200);
+  assert.deepEqual(await titles(page), ["Page 0 the", "Page 2 brown"]);
+  await page.close();
+});
+
+test("b>: Shift+Backspace deletes the bookmark", async () => {
+  const page = await openPopup(ctx);
+  await page.evaluate(async () => {
+    for (const t of ["Keep me", "Delete me"])
+      await chrome.bookmarks.create({
+        parentId: "1",
+        title: t,
+        url: "https://example.com/" + t.replace(" ", "-"),
+      });
+  });
+  await setInput(page, "b>delete me");
+  assert.ok((await titles(page))[0].startsWith("Delete me"));
+  assert.equal(await removeHint(page), "Delete bookmark⇧⌫");
+  await shiftBackspace(page);
+  const left = await page.evaluate(async () =>
+    (await chrome.bookmarks.search({})).map((b) => b.title)
+  );
+  assert.ok(left.includes("Keep me") && !left.includes("Delete me"), left);
+  assert.ok(!(await titles(page)).some((t) => t.startsWith("Delete me")));
+  await page.close();
+});
+
 test("r> lists recently closed tabs and windows, Enter restores one", async () => {
   const page = await openPopup(ctx);
   await page.evaluate(async () => {
@@ -158,7 +204,7 @@ test("r> lists recently closed tabs and windows, Enter restores one", async () =
   assert.ok(open.includes("Beta page"), "Beta page is open again");
 });
 
-test("t>: Cmd+Backspace closes the selected tab and keeps the popup open", async () => {
+test("t>: Shift+Backspace closes the selected tab and keeps the popup open", async () => {
   const page = await openPopup(ctx);
   await page.evaluate(async () => {
     for (const t of ["Tab one", "Tab two"])
@@ -171,9 +217,18 @@ test("t>: Cmd+Backspace closes the selected tab and keeps the popup open", async
   await page.bringToFront();
   await setInput(page, "t>tab two");
   assert.equal((await titles(page))[0], "Tab two");
-  await page.keyboard.down("Meta");
+  // the selected row (only that one) says what Shift+Backspace does
+  assert.deepEqual(
+    await page.$$eval("li.Entry .Shortcut.remove", (l) =>
+      l.map(
+        (e) => e.closest("li").classList.contains("selected") && e.textContent
+      )
+    ),
+    ["Close tab⇧⌫"]
+  );
+  await page.keyboard.down("Shift");
   await page.keyboard.press("Backspace");
-  await page.keyboard.up("Meta");
+  await page.keyboard.up("Shift");
   await wait(400);
   const open = await page.evaluate(async () =>
     (await chrome.tabs.query({})).map((t) => t.title)
@@ -193,7 +248,7 @@ test("d> without the permission: one row to allow it", async () => {
   await page.close();
 });
 
-test("d> lists downloads: Enter opens, Cmd+Backspace forgets one", async () => {
+test("d> lists downloads: Enter opens, Shift+Backspace forgets one", async () => {
   // a fake chrome.downloads, as if the permission was granted
   const fake = `(() => {
     const t = (min) => new Date(Date.now() - min * 60000).toISOString();
@@ -230,11 +285,43 @@ test("d> lists downloads: Enter opens, Cmd+Backspace forgets one", async () => {
     "chrome://downloads",
   ]);
 
-  await page.keyboard.down("Meta");
+  await page.keyboard.down("Shift");
   await page.keyboard.press("Backspace");
-  await page.keyboard.up("Meta");
+  await page.keyboard.up("Shift");
   await wait(200);
   assert.deepEqual(await page.evaluate(() => window.__downloads.erased), [2]);
   assert.deepEqual(await titles(page), ["report.pdf", "big.iso"]);
+  // the selection stays at the same place (big.iso); a click removes it too
+  await page.click("li.Entry.selected .Shortcut.remove");
+  await wait(200);
+  assert.deepEqual(await titles(page), ["report.pdf"]);
+  await page.close();
+});
+
+test("Shift+Backspace is plain Backspace where the row can't be removed; Shift+Delete removes too", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "reload");
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.up("Shift");
+  assert.equal((await inputState(page)).value, "reloa");
+
+  await page.evaluate(() =>
+    chrome.tabs.create({
+      url: "data:text/html,<title>Shift delete me</title>x",
+      active: false,
+    })
+  );
+  await wait(300);
+  await page.bringToFront();
+  await setInput(page, "t>shift delete me");
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Delete");
+  await page.keyboard.up("Shift");
+  await wait(300);
+  const open = await page.evaluate(async () =>
+    (await chrome.tabs.query({})).map((t) => t.title)
+  );
+  assert.ok(!open.includes("Shift delete me"), open);
   await page.close();
 });

@@ -6,7 +6,6 @@ import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
 const KEYWORD: BuiltinKeyword = "d";
-const isMac = /Mac/.test(navigator.platform);
 
 // Optional permissions: asked the first time d> is used, not at install or
 // update (a new required permission would disable the extension for
@@ -56,6 +55,7 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
         window.close();
       },
       // forgets the download, the file stays
+      removeLabel: "Remove from list",
       remove: async () => {
         await chrome.downloads.erase({ id: d.id });
         await commands.refetch();
@@ -67,7 +67,7 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
 const base: Command[] = [
   {
     title: "Search Downloads",
-    subtitle: `Enter opens the file; ${isMac ? "⌘⌫" : "Ctrl+Backspace"} removes it from the list`,
+    subtitle: "Enter opens the file; ⇧⌫ removes it from the list",
     command: async function () {
       setInput(KEYWORD + ">");
     },

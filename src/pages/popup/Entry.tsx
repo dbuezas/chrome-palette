@@ -91,6 +91,22 @@ export default function Entry(props: {
           </Show>
         </div>
       </div>
+      <Show when={props.isSelected && props.command.remove}>
+        {(remove) => (
+          // the selected row says what Shift+Backspace does; a click does it too
+          <span
+            class="Shortcut remove"
+            onClick={(e) => {
+              e.stopPropagation();
+              remove()(props.command);
+            }}
+          >
+            {props.command.removeLabel ?? "Remove"}
+            <kbd>⇧</kbd>
+            <kbd>⌫</kbd>
+          </span>
+        )}
+      </Show>
       <Shortcut keys={props.command.shortcut} />
       <Keyword keyword={props.command.keyword} />
     </li>
