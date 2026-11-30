@@ -64,7 +64,7 @@ test("Tab completes the selected row's mode", async () => {
 });
 
 test("typing a mode never shows an empty list, not even for a frame", async () => {
-  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>", "d>"]) {
+  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>", "d>", "w>"]) {
     const page = await openPopup(ctx, { history: manyVisits(50) });
     await page.evaluate(async () => {
       if ((await chrome.bookmarks.search({})).length === 0)
@@ -323,5 +323,62 @@ test("Shift+Backspace is plain Backspace where the row can't be removed; Shift+D
     (await chrome.tabs.query({})).map((t) => t.title)
   );
   assert.ok(!open.includes("Shift delete me"), open);
+  await page.close();
+});
+
+test("w> lists the other windows; Enter moves the current tab there", async () => {
+  const page = await openPopup(ctx, { script: "window.close = () => {};" });
+  const other = await page.evaluate(async () => {
+    const w = await chrome.windows.create({
+      url: [
+        "data:text/html,<title>Other one</title>x",
+        "data:text/html,<title>Other two</title>x",
+      ],
+    });
+    return w.id;
+  });
+  await wait(500);
+  await page.bringToFront();
+  await setInput(page, "w>");
+  await wait(200);
+  assert.equal(await badge(page), "Move tab to window >");
+  const rows = await titles(page);
+  assert.ok(
+    rows.some((r) => /^Window: Other (one|two)$/.test(r)),
+    rows
+  );
+  assert.equal(rows.at(-1), "New window");
+  await setInput(page, "w>other");
+  await page.keyboard.press("Enter");
+  await wait(500);
+  const moved = await page.evaluate(async () => {
+    const tab = await chrome.tabs.getCurrent();
+    return tab.windowId;
+  });
+  assert.equal(moved, other);
+  await page.close();
+});
+
+test("w>: Shift+Backspace closes the selected window", async () => {
+  const page = await openPopup(ctx);
+  const id = await page.evaluate(
+    async () =>
+      (
+        await chrome.windows.create({
+          url: "data:text/html,<title>Close this window</title>x",
+        })
+      ).id
+  );
+  await wait(500);
+  await page.bringToFront();
+  await setInput(page, "w>close this");
+  assert.equal((await titles(page))[0], "Window: Close this window");
+  assert.equal(await removeHint(page), "Close window⇧⌫");
+  await shiftBackspace(page);
+  const ids = await page.evaluate(async () =>
+    (await chrome.windows.getAll()).map((w) => w.id)
+  );
+  assert.ok(!ids.includes(id));
+  assert.ok(!(await titles(page)).includes("Window: Close this window"));
   await page.close();
 });

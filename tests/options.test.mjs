@@ -101,7 +101,7 @@ test("add a search, with checks, save it, and use it in the palette", async () =
   await click(page, "Reset to defaults");
   await click(page, "Save");
   await wait(50);
-  assert.equal(await page.$$eval("tbody tr:not(.error)", (l) => l.length), 4);
+  assert.equal(await page.$$eval("tbody tr:not(.error)", (l) => l.length), 3);
   await page.close();
 });
 
@@ -177,5 +177,35 @@ test("pick a theme in the settings; the palette lists the same themes", async ()
   assert.deepEqual(await titles(popup), names);
   await popup.close();
   await page.evaluate(() => localStorage.removeItem("theme"));
+  await page.close();
+});
+
+test("saved searches whose keyword became a mode are dropped, the rest kept", async () => {
+  const page = await ctx.browser.newPage();
+  await page.goto(ctx.url("options"));
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "websiteSearches",
+      JSON.stringify([
+        {
+          name: "Wikipedia",
+          keyword: "w",
+          url: "https://en.wikipedia.org/w/index.php?search=%s",
+        },
+        {
+          name: "GitHub",
+          keyword: "hub",
+          url: "https://github.com/search?q=%s",
+        },
+      ])
+    )
+  );
+  await page.reload();
+  await page.waitForSelector("tbody tr");
+  const names = await page.$$eval("tbody tr", (l) =>
+    l.map((r) => r.querySelector("input").value)
+  );
+  assert.deepEqual(names, ["GitHub"]);
+  await page.evaluate(() => localStorage.removeItem("websiteSearches"));
   await page.close();
 });

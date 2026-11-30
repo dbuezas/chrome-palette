@@ -22,6 +22,7 @@ import recentlyClosedSuggestions from "./commands/recently-closed";
 import switchTabSuggestions from "./commands/tabs";
 import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
+import windowSuggestions from "./commands/windows";
 import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
@@ -50,6 +51,7 @@ const allCommands = createMemo(() => {
     historySuggestions(),
     bookmarkSuggestions(),
     extenionsSuggestions(),
+    windowSuggestions(),
     websitesSuggestions(),
     themeSuggestions(),
   ];

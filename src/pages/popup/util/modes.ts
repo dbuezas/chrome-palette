@@ -8,6 +8,7 @@ export const BUILTIN_MODES = {
   r: "Recently closed",
   d: "Downloads",
   e: "Extensions",
+  w: "Move tab to window",
   theme: "Themes",
 } as const;
 

@@ -19,7 +19,7 @@ export type Command = {
   removeLabel?: string; // shown next to the keys on the selected row
 };
 
-const getActiveTab = async () => {
+export const getActiveTab = async () => {
   const windowId = chrome.windows.WINDOW_ID_CURRENT;
   const [currentTab] = await chrome.tabs.query({
     active: true,

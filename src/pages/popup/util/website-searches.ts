@@ -21,18 +21,19 @@ export const DEFAULT_SEARCHES: WebsiteSearch[] = [
     url: "https://www.youtube.com/results?search_query=%s",
   },
   { name: "Google", keyword: "g", url: "https://www.google.com/search?q=%s" },
-  {
-    name: "Wikipedia",
-    keyword: "w",
-    url: "https://en.wikipedia.org/w/index.php?search=%s",
-  },
 ];
 
 const KEY = "websiteSearches";
 
 export function loadSearches(): WebsiteSearch[] {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    let stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    // a keyword that became a built-in mode (like w, once Wikipedia's) can't
+    // work any more: drop that search, keep the others
+    if (Array.isArray(stored))
+      stored = stored.filter(
+        (s) => !(s?.keyword?.toLowerCase() in BUILTIN_MODES)
+      );
     if (Array.isArray(stored) && validateSearches(stored).every((e) => !e))
       return stored;
   } catch (e) {
