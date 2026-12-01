@@ -2,7 +2,15 @@ import { For, Index, Show, createMemo, createSignal } from "solid-js";
 
 import Shortcut from "~/Shortcut";
 import { openShortcutSettings, shortcut } from "~/util/shortcut";
-import { THEMES, setThemeConfig, themeConfig } from "~/util/theme";
+import {
+  THEMES,
+  customAccent,
+  customBackground,
+  setCustomAccent,
+  setCustomBackground,
+  setThemeConfig,
+  themeConfig,
+} from "~/util/theme";
 import {
   DEFAULT_SEARCHES,
   WebsiteSearch,
@@ -45,17 +53,48 @@ const Options = () => {
       <div class="themes">
         <For each={THEMES}>
           {(name) => (
-            // each button shows its theme's colors (see theme.css); "Set by
-            // OS" shows Dark and Light, split on a diagonal
-            <button
+            // each tile shows its theme's colors (see theme.css); "Set by OS"
+            // shows Dark and Light, split on a diagonal. A div, not a button:
+            // the Custom tile holds its two color inputs.
+            <div
               class="theme"
+              role="button"
+              tabIndex={0}
               classList={{ selected: themeConfig() === name }}
               onClick={() => setThemeConfig(name)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                setThemeConfig(name);
+              }}
             >
               <For each={name === "Set by OS" ? ["Dark", "Light"] : [name]}>
                 {(preview) => (
                   <span class="preview" attr:theme={preview}>
-                    <span class="name">{name}</span>
+                    <span class="name">
+                      {name}
+                      <Show when={name === "Custom"}>
+                        <span class="pickers">
+                          <input
+                            type="color"
+                            title="Background"
+                            value={customBackground()}
+                            onInput={(e) =>
+                              setCustomBackground(e.currentTarget.value)
+                            }
+                          />
+                          <input
+                            type="color"
+                            title="Accent (matched letters, keys)"
+                            value={customAccent()}
+                            onInput={(e) =>
+                              setCustomAccent(e.currentTarget.value)
+                            }
+                          />
+                        </span>
+                      </Show>
+                    </span>
                     <span class="sample">
                       <b>R</b>e<b>l</b>oa<b>d</b> tab <kbd>⌘</kbd>
                       <kbd>R</kbd>
@@ -63,7 +102,7 @@ const Options = () => {
                   </span>
                 )}
               </For>
-            </button>
+            </div>
           )}
         </For>
       </div>

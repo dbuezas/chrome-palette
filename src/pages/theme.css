@@ -109,3 +109,31 @@ body {
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
     "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 }
+
+/* Custom: the background and accent colors picked in the settings; the
+   rest is mixed from them and --ink, which is white on a dark background
+   and black on a light one (all three set by util/theme.ts). */
+[theme="Custom"] {
+  --bg: var(--custom-background);
+  --app-background-color: var(--bg);
+  --entry-hover-background-color: color-mix(in srgb, var(--bg), var(--ink) 6%);
+  --entry-matched-text: var(--custom-accent);
+  --entry-selected-background-color: color-mix(
+    in srgb,
+    var(--bg),
+    var(--ink) 12%
+  );
+  --entry-selected-border-color: color-mix(in srgb, var(--bg), var(--ink) 22%);
+  --entry-selected-text-color: var(--ink);
+  --input-border-color: color-mix(in srgb, var(--bg), var(--ink) 45%);
+  --shortcut-background-color: color-mix(
+    in srgb,
+    var(--custom-accent) 35%,
+    var(--bg)
+  );
+  --shortcut-border-color: var(--custom-accent);
+  --shortcut-text-color: color-mix(in srgb, var(--bg), var(--ink) 90%);
+  --text-color: color-mix(in srgb, var(--bg), var(--ink) 82%);
+  --thumbBG: color-mix(in srgb, var(--bg), var(--ink) 35%);
+  --error-color: #ff8a80;
+}

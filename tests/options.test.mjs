@@ -143,18 +143,17 @@ test("settings: shows the shortcut, links to change it, follows the theme", asyn
 test("pick a theme in the settings; the palette lists the same themes", async () => {
   const page = await ctx.browser.newPage();
   await page.goto(ctx.url("options"));
-  await page.waitForSelector("button.theme");
+  await page.waitForSelector(".theme");
   // one name per button ("Set by OS" shows two previews, Dark and Light)
-  const names = await page.$$eval("button.theme", (l) =>
+  const names = await page.$$eval(".theme", (l) =>
     l.map((b) => b.querySelector(".name").textContent)
   );
-  const autoPreviews = await page.$$eval(
-    "button.theme:first-child .preview",
-    (l) => l.map((e) => e.getAttribute("theme"))
+  const autoPreviews = await page.$$eval(".theme:first-child .preview", (l) =>
+    l.map((e) => e.getAttribute("theme"))
   );
   assert.deepEqual(autoPreviews, ["Dark", "Light"]);
   await page.evaluate(() =>
-    [...document.querySelectorAll("button.theme")]
+    [...document.querySelectorAll(".theme")]
       .find((b) => b.textContent.startsWith("Dracula"))
       .click()
   );
@@ -164,7 +163,7 @@ test("pick a theme in the settings; the palette lists the same themes", async ()
     "Dracula"
   );
   assert.equal(
-    await page.$eval("button.theme.selected .name", (e) => e.textContent),
+    await page.$eval(".theme.selected .name", (e) => e.textContent),
     "Dracula"
   );
 
@@ -207,5 +206,48 @@ test("saved searches whose keyword became a mode are dropped, the rest kept", as
   );
   assert.deepEqual(names, ["GitHub"]);
   await page.evaluate(() => localStorage.removeItem("websiteSearches"));
+  await page.close();
+});
+
+test("custom theme: its tile picks the background and accent; the popup uses them", async () => {
+  const page = await ctx.browser.newPage();
+  await page.goto(ctx.url("options"));
+  await page.waitForSelector(".theme .pickers input");
+  const pick = (i, value) =>
+    page.$$eval(
+      ".theme .pickers input",
+      (l, i, value) => {
+        l[i].click(); // opens the picker; the click also selects Custom
+        l[i].value = value;
+        l[i].dispatchEvent(new Event("input", { bubbles: true }));
+      },
+      i,
+      value
+    );
+  await pick(0, "#444840");
+  await pick(1, "#9ccc65");
+  assert.equal(
+    await page.$eval(".theme.selected .name", (e) => e.firstChild.textContent),
+    "Custom"
+  );
+  const popup = await openPopup(ctx);
+  await setInput(popup, "rld tab");
+  const colors = await popup.evaluate(() => ({
+    theme: document.body.getAttribute("theme"),
+    bg: getComputedStyle(document.body).backgroundColor,
+    matched: getComputedStyle(document.querySelector("li.Entry .title b"))
+      .color,
+  }));
+  assert.deepEqual(colors, {
+    theme: "Custom",
+    bg: "rgb(68, 72, 64)",
+    matched: "rgb(156, 204, 101)",
+  });
+  await page.evaluate(() =>
+    ["theme", "customBackground", "customAccent"].forEach((k) =>
+      localStorage.removeItem(k)
+    )
+  );
+  await popup.close();
   await page.close();
 });
