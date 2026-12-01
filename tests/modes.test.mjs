@@ -64,7 +64,7 @@ test("Tab completes the selected row's mode", async () => {
 });
 
 test("typing a mode never shows an empty list, not even for a frame", async () => {
-  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>", "d>", "w>"]) {
+  for (const mode of ["h>", "t>", "b>", "e>", "bt>", "r>", "d>", "w>", "tg>"]) {
     const page = await openPopup(ctx, { history: manyVisits(50) });
     await page.evaluate(async () => {
       if ((await chrome.bookmarks.search({})).length === 0)
@@ -380,5 +380,56 @@ test("w>: Shift+Backspace closes the selected window", async () => {
   );
   assert.ok(!ids.includes(id));
   assert.ok(!(await titles(page)).includes("Window: Close this window"));
+  await page.close();
+});
+
+test("tg> without the permission: one row to allow it", async () => {
+  const page = await openPopup(ctx);
+  await setInput(page, "tg>");
+  await wait(200);
+  assert.equal(await badge(page), "Move tab to group >");
+  assert.deepEqual(await titles(page), ["Allow access to your tab groups"]);
+  await page.close();
+});
+
+test("tg> lists tab groups; Enter moves the current tab into one", async () => {
+  // real tabs in a real group; a fake chrome.tabGroups, as if allowed
+  const fake = `(() => {
+    window.__groups = [];
+    chrome.permissions.contains = async () => true;
+    chrome.tabGroups = { query: async () => window.__groups };
+    window.close = () => {};
+  })()`;
+  const page = await openPopup(ctx, { script: fake });
+  const groupId = await page.evaluate(async () => {
+    const ids = [];
+    for (const t of ["Work one", "Work two"])
+      ids.push(
+        (
+          await chrome.tabs.create({
+            url: "data:text/html,<title>" + t + "</title>x",
+            active: false,
+          })
+        ).id
+      );
+    const id = await chrome.tabs.group({ tabIds: ids });
+    const { windowId } = await chrome.tabs.get(ids[0]);
+    window.__groups = [
+      { id, title: "Work", color: "blue", collapsed: false, windowId },
+    ];
+    return id;
+  });
+  await wait(300);
+  await page.bringToFront();
+  await setInput(page, "tg>");
+  await wait(200);
+  assert.equal(await badge(page), "Move tab to group >");
+  assert.deepEqual(await titles(page), ["Group: Work", "New group"]);
+  const subtitle = await page.$eval("li.Entry .subtitle", (e) => e.textContent);
+  assert.equal(subtitle, "blue · 2 tabs: Work one, Work two");
+  await page.keyboard.press("Enter");
+  await wait(300);
+  const tab = await page.evaluate(() => chrome.tabs.getCurrent());
+  assert.equal(tab.groupId, groupId);
   await page.close();
 });

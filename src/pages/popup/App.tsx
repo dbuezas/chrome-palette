@@ -19,6 +19,7 @@ import extenionsSuggestions from "./commands/extensions";
 import generalSuggestions, { Command } from "./commands/general";
 import historySuggestions from "./commands/history";
 import recentlyClosedSuggestions from "./commands/recently-closed";
+import tabGroupSuggestions from "./commands/tab-groups";
 import switchTabSuggestions from "./commands/tabs";
 import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
@@ -52,6 +53,7 @@ const allCommands = createMemo(() => {
     bookmarkSuggestions(),
     extenionsSuggestions(),
     windowSuggestions(),
+    tabGroupSuggestions(),
     websitesSuggestions(),
     themeSuggestions(),
   ];

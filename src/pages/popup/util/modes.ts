@@ -9,6 +9,7 @@ export const BUILTIN_MODES = {
   d: "Downloads",
   e: "Extensions",
   w: "Move tab to window",
+  tg: "Move tab to group",
   theme: "Themes",
 } as const;
 

@@ -46,8 +46,8 @@ const manifest = defineManifest(async () => ({
     "history",
     "favicon",
   ],
-  // asked when d> is first used (see commands/downloads.ts)
-  optional_permissions: ["downloads", "downloads.open"],
+  // asked when d> or tg> is first used (see commands/downloads.ts)
+  optional_permissions: ["downloads", "downloads.open", "tabGroups"],
 }));
 
 export default manifest;
