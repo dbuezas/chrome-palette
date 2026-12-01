@@ -11,6 +11,7 @@ export const BUILTIN_MODES = {
   w: "Move tab to window",
   tg: "Move tab to group",
   theme: "Themes",
+  "=": "Calculator",
 } as const;
 
 export type BuiltinKeyword = keyof typeof BUILTIN_MODES;

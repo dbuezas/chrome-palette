@@ -16,6 +16,7 @@ export type Command = {
   // Shift+Backspace on the selected row; gets that row, so
   // many rows can share one function
   remove?: (row: Command) => unknown;
+  transient?: true; // not remembered in the recently used list
   removeLabel?: string; // shown next to the keys on the selected row
 };
 

@@ -433,3 +433,46 @@ test("tg> lists tab groups; Enter moves the current tab into one", async () => {
   assert.equal(tab.groupId, groupId);
   await page.close();
 });
+
+test("calculator: typed math shows the result and the whole line; both copy", async () => {
+  const stub = `window.__copied = [];
+    navigator.clipboard.writeText = async (t) => { window.__copied.push(t); };
+    window.close = () => {};`;
+  const page = await openPopup(ctx, { script: stub });
+  const copied = () => page.evaluate(() => window.__copied);
+
+  await setInput(page, "3*3"); // no "=" needed
+  assert.deepEqual((await titles(page)).slice(0, 2), ["9", "3*3 = 9"]);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await wait(100);
+  assert.deepEqual(await copied(), ["9", "3*3 = 9"]);
+  const lastUsed = await page.evaluate(() => localStorage.lastUsed ?? "[]");
+  assert.ok(!lastUsed.includes("3*3"), "not in the recently used list");
+
+  for (const text of ["2024", "reload", "7-zip"]) {
+    await setInput(page, text); // not math: a normal search
+    assert.ok(!(await titles(page)).includes("3*3 = 9"));
+    assert.ok(!(await titles(page)).some((t) => t.endsWith(" = ?")), text);
+  }
+
+  await setInput(page, "=12*7");
+  assert.equal(await badge(page), "Calculator =");
+  assert.deepEqual(await inputState(page), { value: "12*7", caret: 4 });
+  assert.deepEqual(await titles(page), ["84", "12*7 = 84"]);
+  await setInput(page, "=(1+2");
+  assert.deepEqual(await titles(page), ["(1+2 = ?"]);
+
+  await setInput(page, "=7");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Backspace"); // deletes the "=", like plain text
+  assert.equal(await badge(page), null);
+  assert.equal((await inputState(page)).value, "7");
+
+  await setInput(page, "calcul");
+  await page.keyboard.press("Tab");
+  await wait(100);
+  assert.equal(await badge(page), "Calculator =");
+  await page.close();
+});

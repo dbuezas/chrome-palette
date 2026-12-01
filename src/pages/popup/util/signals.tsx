@@ -4,11 +4,14 @@ import { BUILTIN_MODES } from "./modes";
 
 export const [input, setInput] = createSignal("");
 
+// "h>git": mode "h", query "git". "=12*7": the calculator, query "12*7".
 export const parsedInput = createMemo(() => {
-  const [match, keyword, query] = input().match(/^([a-zA-Z]+)>(.*)/) || [];
+  const [match, prefix, letters, query] =
+    input().match(/^(([a-zA-Z]+)>|=)(.*)/s) || [];
   return {
     isCommand: match !== undefined,
-    keyword: keyword?.toLowerCase() || "",
+    keyword: letters?.toLowerCase() ?? prefix ?? "",
+    prefix: prefix ?? "", // as typed: "h>", "=" or ""
     query: match !== undefined ? query : input(),
   };
 });

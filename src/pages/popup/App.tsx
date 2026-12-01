@@ -14,6 +14,7 @@ import Shortcut from "./Shortcut";
 import audibleTabSuggestions from "./commands/audio";
 import bookmarkThisSuggestions from "./commands/bookmark-this";
 import bookmarkSuggestions from "./commands/bookmarks";
+import calculatorSuggestions, { calcRows } from "./commands/calculator";
 import downloadSuggestions from "./commands/downloads";
 import extenionsSuggestions from "./commands/extensions";
 import generalSuggestions, { Command } from "./commands/general";
@@ -37,8 +38,7 @@ import {
 
 // In a "xx>" mode the input shows a badge with the mode's name and only the
 // query; the "h>" part stays in inputValue (the one source of truth).
-const modePrefix = () =>
-  inputMode() ? inputValue().slice(0, inputValue().indexOf(">") + 1) : "";
+const modePrefix = () => (inputMode() ? parsedInput().prefix : "");
 
 // undefined while a "xx>" mode waits for its first data (see createLazyResource)
 const allCommands = createMemo(() => {
@@ -54,6 +54,7 @@ const allCommands = createMemo(() => {
     extenionsSuggestions(),
     windowSuggestions(),
     tabGroupSuggestions(),
+    calculatorSuggestions(),
     websitesSuggestions(),
     themeSuggestions(),
   ];
@@ -75,13 +76,19 @@ const matches = createSearch(
   scrollIndex
 );
 
+// The rows shown: the calculator's (if any), then the search results.
+const rows = createMemo(() => [
+  ...calcRows().map((command) => ({ command, highlights: [] })),
+  ...matches(),
+]);
+
 const filteredCommands = createMemo(() => {
   /* The filtered commands are contained in matches and are stable references.
    * This means they don't change while you type, and this allows the
    * <For /> component to use them as keys,
    * and not re-create dom elements.
    */
-  return matches().map((match) => match.command);
+  return rows().map((match) => match.command);
 });
 
 const [selectedI_internal, setSelectedI] = createSignal(0);
@@ -97,7 +104,7 @@ createEffect(() => {
 });
 
 export const runCommand = async (command: Command) => {
-  storeLastUsed(command);
+  if (!command.transient) storeLastUsed(command);
   if ("url" in command) chrome.tabs.create({ url: command.url });
   command.command?.();
 };
@@ -163,7 +170,11 @@ const App = () => {
       <div class="App" onBlur={() => window.close()}>
         <div class="input_wrap">
           <Show when={inputMode()}>
-            {(name) => <span class="mode">{name()} &gt;</span>}
+            {(name) => (
+              <span class="mode">
+                {name()} {modePrefix().at(-1)}
+              </span>
+            )}
           </Show>
           <input
             class="input"
@@ -221,7 +232,7 @@ const App = () => {
               return (
                 <Entry
                   isSelected={isSelected()}
-                  highlights={matches()[i()]?.highlights ?? []}
+                  highlights={rows()[i()]?.highlights ?? []}
                   command={command}
                 />
               );
