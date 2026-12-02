@@ -202,3 +202,28 @@ test("Close Duplicate Tabs keeps one tab per URL", async () => {
   assert.ok(left.includes("Popup"), "the current tab stays");
   await page.close();
 });
+
+test("Close Other Tabs keeps pinned tabs, like Chrome's own", async () => {
+  const page = await openPopup(ctx, { script: "window.close = () => {};" });
+  await page.evaluate(async () => {
+    const url = (t) => "data:text/html,<title>" + t + "</title>x";
+    await chrome.tabs.create({
+      url: url("Pinned one"),
+      pinned: true,
+      active: false,
+    });
+    await chrome.tabs.create({ url: url("Other one"), active: false });
+  });
+  await wait(500);
+  await page.bringToFront();
+  await setInput(page, "close other tabs");
+  assert.equal((await titles(page))[0], "Close Other Tabs");
+  await page.keyboard.press("Enter");
+  await wait(400);
+  const left = await page.evaluate(async () =>
+    (await chrome.tabs.query({ currentWindow: true })).map((t) => t.title)
+  );
+  assert.ok(left.includes("Pinned one"), left);
+  assert.ok(!left.includes("Other one"), left);
+  await page.close();
+});
