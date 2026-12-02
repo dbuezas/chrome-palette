@@ -227,3 +227,56 @@ test("Close Other Tabs keeps pinned tabs, like Chrome's own", async () => {
   assert.ok(!left.includes("Other one"), left);
   await page.close();
 });
+
+test("Close Tabs To Left and To Right keep pinned tabs", async () => {
+  // records what would be closed, so the test's own tab stays open
+  const stub = `window.close = () => {};
+    window.__removed = [];
+    chrome.tabs.remove = async (ids) => { window.__removed.push(...[ids].flat()); };`;
+  const page = await openPopup(ctx, { script: stub });
+  const url = (t) => "data:text/html,<title>" + t + "</title>x";
+  const middle = await page.evaluate(
+    async (urls) => {
+      const ids = [];
+      for (const [u, pinned] of urls)
+        ids.push(
+          (await chrome.tabs.create({ url: u, pinned, active: false })).id
+        );
+      return ids[2];
+    },
+    [
+      [url("Pinned A"), true],
+      [url("Left"), false],
+      [url("Middle"), false],
+      [url("Right"), false],
+      [url("Pinned B"), true],
+    ]
+  );
+  await wait(500);
+  const run = async (command) => {
+    // the command acts on the active tab: make Middle active
+    await page.evaluate(
+      (id) => chrome.tabs.update(id, { active: true }),
+      middle
+    );
+    await wait(200);
+    await page.evaluate(() => (window.__removed = []));
+    await setInput(page, command.toLowerCase());
+    assert.equal((await titles(page))[0], command);
+    await page.keyboard.press("Enter");
+    await wait(300);
+    return page.evaluate(async () => {
+      const all = await chrome.tabs.query({});
+      return all
+        .filter((t) => window.__removed.includes(t.id))
+        .map((t) => t.title);
+    });
+  };
+  const right = await run("Close Tabs To Right");
+  assert.ok(right.includes("Right"), right);
+  const left = await run("Close Tabs To Left");
+  assert.ok(left.includes("Left"), left);
+  for (const closed of [right, left])
+    assert.ok(!closed.some((t) => t.startsWith("Pinned")), closed);
+  await page.close();
+});

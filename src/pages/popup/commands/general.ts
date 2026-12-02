@@ -185,7 +185,8 @@ const base: Command[] = [
         windowId,
       });
       const otherTabIds = otherTabs
-        .filter((tab) => tab.index > currentTab.index)
+        // pinned tabs stay, like in Close Other Tabs
+        .filter((tab) => tab.index > currentTab.index && !tab.pinned)
         .map(({ id }) => id!);
       await chrome.tabs.remove(otherTabIds);
       window.close();
@@ -201,7 +202,8 @@ const base: Command[] = [
         windowId,
       });
       const otherTabIds = otherTabs
-        .filter((tab) => tab.index < currentTab.index)
+        // pinned tabs stay, like in Close Other Tabs
+        .filter((tab) => tab.index < currentTab.index && !tab.pinned)
         .map(({ id }) => id!);
       await chrome.tabs.remove(otherTabIds);
       window.close();
