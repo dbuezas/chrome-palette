@@ -167,7 +167,10 @@ const base: Command[] = [
         active: false,
         windowId,
       });
-      const otherTabIds = otherTabs.map(({ id }) => id!);
+      // pinned tabs stay, like Chrome's own "Close other tabs"
+      const otherTabIds = otherTabs
+        .filter(({ pinned }) => !pinned)
+        .map(({ id }) => id!);
       await chrome.tabs.remove(otherTabIds);
       window.close();
     },
