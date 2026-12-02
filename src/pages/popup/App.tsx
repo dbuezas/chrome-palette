@@ -1,78 +1,94 @@
-import "./App.scss";
+import "./App.css";
 
-import fuzzysort from "fuzzysort";
-import InfiniteScroll from "solid-infinite-scroll";
 import {
+  For,
   Show,
   createEffect,
   createMemo,
   createResource,
   createSignal,
 } from "solid-js";
-import { tinykeys } from "tinykeys";
 
 import Entry from "./Entry";
 import Shortcut from "./Shortcut";
 import audibleTabSuggestions from "./commands/audio";
 import bookmarkThisSuggestions from "./commands/bookmark-this";
 import bookmarkSuggestions from "./commands/bookmarks";
+import calculatorSuggestions, { calcRows } from "./commands/calculator";
+import downloadSuggestions from "./commands/downloads";
 import extenionsSuggestions from "./commands/extensions";
 import generalSuggestions, { Command } from "./commands/general";
 import historySuggestions from "./commands/history";
+import recentlyClosedSuggestions from "./commands/recently-closed";
+import tabGroupSuggestions from "./commands/tab-groups";
 import switchTabSuggestions from "./commands/tabs";
 import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
+import windowSuggestions from "./commands/windows";
+import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
-import { createStoredSignal, inputSignal, parsedInput } from "./util/signals";
+import { onVisible } from "./util/on-visible";
+import { openShortcutSettings, shortcut } from "./util/shortcut";
+import {
+  input as inputValue,
+  inputMode,
+  parsedInput,
+  setInput as setInputValue,
+} from "./util/signals";
 
-const [shortcut, setShortcut] = createStoredSignal("_execute_action", "?");
+// In a "xx>" mode the input shows a badge with the mode's name and only the
+// query; the "h>" part stays in inputValue (the one source of truth).
+const modePrefix = () => (inputMode() ? parsedInput().prefix : "");
 
-chrome.commands.getAll().then((commands) => {
-  const mainCommand = commands.find(({ name }) => name === "_execute_action");
-  if (mainCommand?.shortcut) setShortcut(mainCommand.shortcut);
-  else setShortcut("?");
-});
-
-const [inputValue, setInputValue] = inputSignal;
-
+// undefined while a "xx>" mode waits for its first data (see createLazyResource)
 const allCommands = createMemo(() => {
-  let commands: Command[] = [
-    ...generalSuggestions(),
-    ...audibleTabSuggestions(),
-    ...bookmarkThisSuggestions(),
-    ...switchTabSuggestions(),
-    ...historySuggestions(),
-    ...bookmarkSuggestions(),
-    ...extenionsSuggestions(),
-    ...websitesSuggestions(),
-    ...themeSuggestions(),
+  const sources = [
+    generalSuggestions(),
+    audibleTabSuggestions(),
+    bookmarkThisSuggestions(),
+    switchTabSuggestions(),
+    recentlyClosedSuggestions(),
+    downloadSuggestions(),
+    historySuggestions(),
+    bookmarkSuggestions(),
+    extenionsSuggestions(),
+    windowSuggestions(),
+    tabGroupSuggestions(),
+    calculatorSuggestions(),
+    websitesSuggestions(),
+    themeSuggestions(),
   ];
-  sortByUsed(commands);
-  return commands;
+  const commands: Command[] = [];
+  for (const source of sources) {
+    if (!source) return undefined;
+    commands.push(...source);
+  }
+  return sortByUsed(commands);
 });
 
 const commandsLimit = 75;
 
 const [scrollIndex, setScrollIndex] = createSignal(commandsLimit);
 
-const matches = createMemo(() => {
-  return fuzzysort.go(parsedInput().query, allCommands(), {
-    threshold: -10000, // don't return bad results
-    limit: scrollIndex(), // Don't return more results than this (lower is faster)
-    all: true, // If true, returns all results for an empty search
-    keys: ["title", "subtitle", "url"], // For when targets are objects (see its example usage)
-    // keys: null, // For when targets are objects (see its example usage)
-    // scoreFn: null, // For use with `keys` (see its example usage)
-  });
-});
+const matches = createSearch(
+  allCommands,
+  () => parsedInput().query,
+  scrollIndex
+);
+
+// The rows shown: the calculator's (if any), then the search results.
+const rows = createMemo(() => [
+  ...calcRows().map((command) => ({ command, highlights: [] })),
+  ...matches(),
+]);
 
 const filteredCommands = createMemo(() => {
   /* The filtered commands are contained in matches and are stable references.
    * This means they don't change while you type, and this allows the
-   * <Each /> component (or <InfiniteScroll />) to use them as keys,
+   * <For /> component to use them as keys,
    * and not re-create dom elements.
    */
-  return matches().map((match) => match.obj);
+  return rows().map((match) => match.command);
 });
 
 const [selectedI_internal, setSelectedI] = createSignal(0);
@@ -88,25 +104,47 @@ createEffect(() => {
 });
 
 export const runCommand = async (command: Command) => {
-  storeLastUsed(command);
+  if (!command.transient) storeLastUsed(command);
   if ("url" in command) chrome.tabs.create({ url: command.url });
   command.command?.();
 };
 
-tinykeys(window, {
-  ArrowUp: (e) => {
-    e.preventDefault();
-    setSelectedI((i) => i - 1);
+const keys: Record<string, () => void> = {
+  ArrowUp: () => setSelectedI((i) => i - 1),
+  ArrowDown: () => setSelectedI((i) => i + 1),
+  Enter: () => runCommand(filteredCommands()[selectedI()]),
+  // Tab completes a mode: "hist" + Tab -> "h>". The selected row's mode,
+  // or else the first row that has one.
+  Tab: () => {
+    const rows = filteredCommands();
+    const keyword =
+      rows[selectedI()]?.keyword ?? rows.find((row) => row.keyword)?.keyword;
+    if (keyword) setInputValue(keyword);
   },
-  ArrowDown: (e) => {
+};
+// Shift+Backspace (or Shift+Delete) removes the selected row, if it can
+// (close a tab...). Shift+Backspace is just Backspace in text on every OS,
+// so it takes nothing away; Cmd/Ctrl+Backspace delete a line or a word.
+// Capture phase: it is decided here, before the input sees the key.
+window.addEventListener(
+  "keydown",
+  (e) => {
+    const removeKey = e.key === "Backspace" || e.key === "Delete";
+    if (!removeKey || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+    const row = filteredCommands()[selectedI()];
+    if (!row?.remove) return; // a plain Backspace then
     e.preventDefault();
-    setSelectedI((i) => i + 1);
+    e.stopPropagation();
+    row.remove(row);
   },
-  Enter: (e) => {
-    e.preventDefault();
-    const selected = filteredCommands()[selectedI()];
-    runCommand(selected);
-  },
+  true
+);
+window.addEventListener("keydown", (e) => {
+  if (e.shiftKey || e.metaKey || e.altKey || e.ctrlKey) return; // plain keys only
+  const action = keys[e.key];
+  if (!action) return;
+  e.preventDefault();
+  action();
 });
 
 const PinWarning = () => {
@@ -129,48 +167,82 @@ const App = () => {
   });
   return (
     <>
-      <div
-        class="App"
-        onBlur={(e) => {
-          window.close();
-        }}
-      >
+      <div class="App" onBlur={() => window.close()}>
         <div class="input_wrap">
+          <Show when={inputMode()}>
+            {(name) => (
+              <span class="mode">
+                {name()} {modePrefix().at(-1)}
+              </span>
+            )}
+          </Show>
           <input
             class="input"
             autofocus
             placeholder="Type to search..."
-            value={inputValue()}
+            value={modePrefix() ? parsedInput().query : inputValue()}
             onInput={(e) => {
-              setInputValue(e.target.value);
+              const el = e.currentTarget;
+              const caret = el.selectionStart ?? 0;
+              const before = modePrefix();
+              setInputValue(before + el.value);
               setSelectedI(0);
+              // entering or leaving a mode moves text into or out of the
+              // badge: keep the caret where the user is typing
+              const after = modePrefix();
+              if (after !== before) {
+                const at = Math.max(0, caret + before.length - after.length);
+                el.setSelectionRange(at, at);
+              }
+            }}
+            onKeyDown={(e) => {
+              // Backspace at the start of the query deletes the ">" (like
+              // plain text would): "h>git" becomes "hgit", out of the mode.
+              const el = e.currentTarget;
+              const prefix = modePrefix();
+              if (
+                e.key === "Backspace" &&
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.altKey &&
+                prefix &&
+                el.selectionStart === 0 &&
+                el.selectionEnd === 0
+              ) {
+                e.preventDefault();
+                const keyword = prefix.slice(0, -1);
+                setInputValue(keyword + parsedInput().query);
+                el.setSelectionRange(keyword.length, keyword.length);
+              }
             }}
           />
-          <Shortcut
-            onClick={() =>
-              chrome.tabs.create({ url: "chrome://extensions/shortcuts" })
-            }
-            keys={shortcut()}
-          />
+          <Shortcut onClick={openShortcutSettings} keys={shortcut()} />
+          <button
+            class="settings"
+            title="Settings: website searches"
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            ⚙
+          </button>
         </div>
         <ul class="list">
-          <InfiniteScroll
-            loadingMessage={<></>}
-            each={filteredCommands()}
-            hasMore={true}
-            next={() => setScrollIndex(scrollIndex() * 2)}
-          >
+          <For each={filteredCommands()}>
             {(command, i) => {
               const isSelected = createMemo(() => i() === selectedI());
               return (
                 <Entry
                   isSelected={isSelected()}
-                  keyResults={matches()[i()]}
+                  highlights={rows()[i()]?.highlights ?? []}
                   command={command}
                 />
               );
             }}
-          </InfiniteScroll>
+          </For>
+          {/* near the end of the list: show more */}
+          <div
+            class="more"
+            ref={(el) => onVisible(el, () => setScrollIndex(scrollIndex() * 2))}
+          />
         </ul>
       </div>
       <PinWarning />

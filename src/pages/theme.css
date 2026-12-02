@@ -1,0 +1,139 @@
+/* Colors and font of the extension's pages (popup and options). The theme
+   attribute on <body> comes from util/theme.ts; any element with a theme
+   attribute gets that theme's colors (the options page previews them). */
+[theme="Light"] {
+  --app-background-color: #fefefe;
+  --entry-hover-background-color: #ebebeb88;
+  --entry-matched-text: #0072dd;
+  --entry-selected-background-color: #ebebeb;
+  --entry-selected-border-color: #d6d6d6;
+  --entry-selected-text-color: #222;
+  --input-border-color: #adadad;
+  --shortcut-background-color: #cde6ff;
+  --shortcut-border-color: #9bb7e2;
+  --shortcut-text-color: #455670;
+  --text-color: #222;
+  --thumbBG: #a7a7a7;
+  --error-color: #c62828;
+}
+
+[theme="Dark"] {
+  --app-background-color: #323232;
+  --entry-hover-background-color: #7d7d7d44;
+  --entry-matched-text: #54a9f8;
+  --entry-selected-background-color: #5d5c5c;
+  --entry-selected-border-color: #6f6f6f;
+  --entry-selected-text-color: #ffffff;
+  --input-border-color: #adadad;
+  --shortcut-background-color: #4b72ae;
+  --shortcut-border-color: #6892d3;
+  --shortcut-text-color: #eee;
+  --text-color: #ccc;
+  --thumbBG: #a7a7a7;
+  --error-color: #ff8a80;
+}
+/* Popular VS Code themes, from their published palettes (MIT licensed):
+   Dracula (draculatheme.com), Nord (arcticicestudio), Gruvbox (morhetz),
+   Solarized (Ethan Schoonover). Only ones that look clearly different. */
+[theme="Dracula"] {
+  --app-background-color: #282a36;
+  --entry-hover-background-color: #44475a66;
+  --entry-matched-text: #bd93f9;
+  --entry-selected-background-color: #44475a;
+  --entry-selected-border-color: #6272a4;
+  --entry-selected-text-color: #f8f8f2;
+  --input-border-color: #6272a4;
+  --shortcut-background-color: #44475a;
+  --shortcut-border-color: #bd93f9;
+  --shortcut-text-color: #f8f8f2;
+  --text-color: #f8f8f2;
+  --thumbBG: #6272a4;
+  --error-color: #ff5555;
+}
+
+[theme="Nord"] {
+  --app-background-color: #2e3440;
+  --entry-hover-background-color: #3b425266;
+  --entry-matched-text: #88c0d0;
+  --entry-selected-background-color: #3b4252;
+  --entry-selected-border-color: #4c566a;
+  --entry-selected-text-color: #eceff4;
+  --input-border-color: #4c566a;
+  --shortcut-background-color: #5e81ac;
+  --shortcut-border-color: #81a1c1;
+  --shortcut-text-color: #eceff4;
+  --text-color: #d8dee9;
+  --thumbBG: #4c566a;
+  --error-color: #bf616a;
+}
+
+[theme="Gruvbox"] {
+  --app-background-color: #282828;
+  --entry-hover-background-color: #3c383666;
+  --entry-matched-text: #fabd2f;
+  --entry-selected-background-color: #3c3836;
+  --entry-selected-border-color: #504945;
+  --entry-selected-text-color: #fbf1c7;
+  --input-border-color: #504945;
+  --shortcut-background-color: #3c3836;
+  --shortcut-border-color: #d79921;
+  --shortcut-text-color: #ebdbb2;
+  --text-color: #ebdbb2;
+  --thumbBG: #665c54;
+  --error-color: #fb4934;
+}
+
+[theme="Solarized Light"] {
+  --app-background-color: #fdf6e3;
+  --entry-hover-background-color: #eee8d588;
+  --entry-matched-text: #268bd2;
+  --entry-selected-background-color: #eee8d5;
+  --entry-selected-border-color: #d9d2c2;
+  --entry-selected-text-color: #073642;
+  --input-border-color: #93a1a1;
+  --shortcut-background-color: #eee8d5;
+  --shortcut-border-color: #93a1a1;
+  --shortcut-text-color: #586e75;
+  --text-color: #586e75;
+  --thumbBG: #93a1a1;
+  --error-color: #dc322f;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  background-color: var(--app-background-color);
+  color: var(--text-color);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+}
+
+/* Custom: the background and accent colors picked in the settings; the
+   rest is mixed from them and --ink, which is white on a dark background
+   and black on a light one (all three set by util/theme.ts). */
+[theme="Custom"] {
+  --bg: var(--custom-background);
+  --app-background-color: var(--bg);
+  --entry-hover-background-color: color-mix(in srgb, var(--bg), var(--ink) 6%);
+  --entry-matched-text: var(--custom-accent);
+  --entry-selected-background-color: color-mix(
+    in srgb,
+    var(--bg),
+    var(--ink) 12%
+  );
+  --entry-selected-border-color: color-mix(in srgb, var(--bg), var(--ink) 22%);
+  --entry-selected-text-color: var(--ink);
+  --input-border-color: color-mix(in srgb, var(--bg), var(--ink) 45%);
+  --shortcut-background-color: color-mix(
+    in srgb,
+    var(--custom-accent) 35%,
+    var(--bg)
+  );
+  --shortcut-border-color: var(--custom-accent);
+  --shortcut-text-color: color-mix(in srgb, var(--bg), var(--ink) 90%);
+  --text-color: color-mix(in srgb, var(--bg), var(--ink) 82%);
+  --thumbBG: color-mix(in srgb, var(--bg), var(--ink) 35%);
+  --error-color: #ff8a80;
+}

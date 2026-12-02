@@ -1,9 +1,10 @@
+import { BuiltinKeyword } from "~/util/modes";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "b";
+const KEYWORD: BuiltinKeyword = "b";
 
 const traverse = (
   nodes: chrome.bookmarks.BookmarkTreeNode[],
@@ -11,7 +12,7 @@ const traverse = (
 ): Command[] => {
   return nodes
     .sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0))
-    .flatMap(({ children, url, title, dateAdded }) => {
+    .flatMap(({ id, children, url, title, dateAdded }) => {
       const path = breadcrumb ? breadcrumb + "/" + title : title;
       if (children) {
         return traverse(children, path);
@@ -19,14 +20,17 @@ const traverse = (
       url ||= "";
       return {
         title: `${title} > ${breadcrumb}`,
-        icon: faviconURL(url),
         lastVisitTime: dateAdded,
         url,
+        removeLabel: "Delete bookmark",
+        remove: async () => {
+          await chrome.bookmarks.remove(id);
+          await commands.refetch(); // the list always comes from Chrome
+        },
       };
     });
 };
-const commands = createLazyResource([], async () => {
-  ("fetching bookmarks");
+const commands = createLazyResource<Command[]>(undefined, async () => {
   const root = await chrome.bookmarks.getTree();
   return traverse(root);
 });
@@ -41,7 +45,7 @@ const base: Command[] = [
     keyword: KEYWORD + ">",
   },
 ];
-export default function bookmarkSuggestions(): Command[] {
+export default function bookmarkSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

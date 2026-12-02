@@ -1,6 +1,6 @@
 import { defineManifest } from "@crxjs/vite-plugin";
 
-import packageJson from "../package.json";
+import packageJson from "../package.json" with { type: "json" };
 
 // Convert from Semver (example: 0.1.0-beta6)
 const [major, minor, patch, label = "0"] = packageJson.version
@@ -14,7 +14,7 @@ const manifest = defineManifest(async () => ({
   name: packageJson.displayName ?? packageJson.name,
   version: `${major}.${minor}.${patch}.${label}`,
   description: packageJson.description,
-  // options_page: "src/pages/options/index.html",
+  options_page: "src/pages/options/index.html",
   background: { service_worker: "src/pages/background/index.ts" },
   action: {
     default_popup: "src/pages/popup/index.html",
@@ -46,18 +46,8 @@ const manifest = defineManifest(async () => ({
     "history",
     "favicon",
   ],
-  web_accessible_resources: [
-    {
-      resources: [
-        "_favicon/*",
-        "assets/js/*.js",
-        "assets/css/*.css",
-        "assets/img/*",
-      ],
-      matches: ["*://*/*"],
-      extension_ids: ["*"],
-    },
-  ],
+  // asked when d> or tg> is first used (see commands/downloads.ts)
+  optional_permissions: ["downloads", "downloads.open", "tabGroups"],
 }));
 
 export default manifest;

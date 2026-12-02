@@ -1,9 +1,10 @@
+import { BuiltinKeyword } from "~/util/modes";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "bt";
+const KEYWORD: BuiltinKeyword = "bt";
 
 const traverse = (
   nodes: chrome.bookmarks.BookmarkTreeNode[],
@@ -49,12 +50,12 @@ const base: Command[] = [
   },
 ];
 
-const commands = createLazyResource([], async () => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   const root = await chrome.bookmarks.getTree();
   return traverse(root);
 });
 
-export default function bookmarkThisSuggestions(): Command[] {
+export default function bookmarkThisSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

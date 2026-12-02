@@ -26,10 +26,46 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 ## Features <a name="features"></a>
 
 - Commands sorted by usage
-- Fuzzy search of commands
-- Search sub commands (open tabs, bookmarks, history, etc)
-- Dark mode
+- Fuzzy search of commands, fast even with a huge history (the search runs in a web worker)
+- Modes to search tabs, bookmarks, history, downloads and more (see below)
+- Your own website searches, like `g>` for Google
+- Themes: Dark, Light, or following the OS, plus Dracula, Nord, Gruvbox, Solarized Light, and Custom: you pick its background and accent colors
 - See standard shortcuts
+
+## Modes
+
+Type a keyword and `>` to enter a mode. A badge shows the mode; Backspace at the start leaves it.
+
+| Keyword  | Searches                         | Enter                   | ⇧⌫ (Shift+Backspace)     |
+| -------- | -------------------------------- | ----------------------- | ------------------------ |
+| `t>`     | Open tabs                        | Switches to the tab     | Closes the tab           |
+| `h>`     | History                          | Opens the page          | Deletes it from history  |
+| `b>`     | Bookmarks                        | Opens the bookmark      | Deletes the bookmark     |
+| `bt>`    | Bookmark folders                 | Bookmarks the tab there |                          |
+| `r>`     | Recently closed tabs and windows | Restores it             |                          |
+| `d>`     | Downloads                        | Opens the file          | Removes it from the list |
+| `e>`     | Extensions                       | Opens its page          |                          |
+| `w>`     | Your other windows               | Moves the tab there     | Closes the window        |
+| `tg>`    | Tab groups                       | Moves the tab there     |                          |
+| `theme>` | Themes                           | Applies the theme       |                          |
+| `=`      | A calculation, like `=12*7`      | Copies the result       |                          |
+| `g>` ... | Website searches                 | Searches the website    |                          |
+
+Tab completes a mode: `hist` + Tab gives `h>`.
+
+Typing math, like `3*3`, also works without `=`: the first row is the result (`9`), the second the whole line (`3*3 = 9`). Enter copies either.
+
+The selected row shows what ⇧⌫ (Shift+Backspace, or Shift+Delete) does there; a click on it does it too.
+
+`d>` and `tg>` ask for access to your downloads or tab groups the first time they are used.
+
+## Settings
+
+Click the ⚙ in the palette (or open the extension's options) to:
+
+- See and change the shortcut that opens the palette
+- Pick a theme, or the two colors of the Custom one
+- Add, edit or remove website searches: a name, a keyword and a URL where `%s` is the search text
 
 ## Command list
 
@@ -59,6 +95,7 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Move Tab To End
 - Move Tab Left
 - Move Tab Right
+- Close Duplicate Tabs
 - Reopen/Unclose Tab
 - Deattach Tab (Move to New Window)
 - Reattach Tab (Move Tab to Previous Window)
@@ -94,15 +131,20 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Made using SolidJS
 
 ```bash
-npm install
-npm start
+bun install
+bun start        # rebuilds dist/ on changes
+bun run test     # type-checks, builds, then runs the tests in Chrome for Testing
+bun run lint     # oxlint (bun run lint:fix to apply fixes)
+bun run format   # oxfmt
 ```
+
+The tests download Chrome for Testing to `.cache/` the first time.
 
 > PRs welcome!
 
 ## Full Manual testing
 
-Import the `dist` folder as an unpacked extension in chrome. This folder is rebuilt on changes when using `npm start`
+Import the `dist` folder as an unpacked extension in chrome. This folder is rebuilt on changes when using `bun start`
 
 ## History
 

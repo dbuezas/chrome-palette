@@ -1,12 +1,13 @@
+import { BuiltinKeyword } from "~/util/modes";
 import niceUrl from "~/util/nice-url";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 
 import { faviconURL } from "../Entry";
 import { Command } from "./general";
 
-const KEYWORD = "t";
+const KEYWORD: BuiltinKeyword = "t";
 
-const commands = createLazyResource<Command[]>([], async () => {
+const commands = createLazyResource<Command[]>(undefined, async () => {
   const allTabs = await chrome.tabs.query({});
   return allTabs.map(({ title, url, id, windowId }) => {
     url ||= "";
@@ -19,6 +20,11 @@ const commands = createLazyResource<Command[]>([], async () => {
         chrome.windows.update(windowId!, { focused: true });
         window.close();
       },
+      removeLabel: "Close tab",
+      remove: async () => {
+        await chrome.tabs.remove(id!);
+        await commands.refetch(); // the list always comes from Chrome
+      },
     } satisfies Command;
   });
 });
@@ -26,6 +32,7 @@ const commands = createLazyResource<Command[]>([], async () => {
 const base: Command[] = [
   {
     title: "Search Tabs",
+    subtitle: "⇧⌫ closes the selected tab",
     command: async function () {
       setInput(KEYWORD + ">");
     },
@@ -34,7 +41,7 @@ const base: Command[] = [
   },
 ];
 
-export default function switchTabSuggestions(): Command[] {
+export default function switchTabSuggestions(): Command[] | undefined {
   const { isMatch, isCommand } = matchCommand(KEYWORD);
   if (isMatch) return commands();
   if (isCommand) return [];

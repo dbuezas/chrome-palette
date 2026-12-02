@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "noEmit": true,
-    "baseUrl": ".",
     "allowJs": false,
     "target": "esnext",
     "strict": true,
@@ -11,22 +10,19 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"],
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
     "lib": ["dom", "dom.iterable", "esnext"],
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@src/*": ["src/*"],
-      "@assets/*": ["src/assets/*"],
-      "@pages/*": ["src/pages/*"],
-      "~/*": ["src/pages/popup/*"]
+      "~/*": ["./src/pages/popup/*"]
     }
   },
   "include": [
     "src",
-    "utils",
     "vite.config.ts",
     "node_modules/@types",
     "src/manifest.ts"

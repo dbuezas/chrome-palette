@@ -1,6 +1,6 @@
 // adapted from https://github.com/ssundarraj/commander/blob/master/src/js/actions.js
 import { resetHistory } from "~/util/last-used";
-import { inputSignal, parsedInput } from "~/util/signals";
+import { inputIsCommand, setInput as setInputValue } from "~/util/signals";
 
 import { isTruthy } from "../util/isTruthy";
 
@@ -13,11 +13,14 @@ export type Command = {
   icon?: string;
   command?: () => unknown;
   url?: string;
+  // Shift+Backspace on the selected row; gets that row, so
+  // many rows can share one function
+  remove?: (row: Command) => unknown;
+  transient?: true; // not remembered in the recently used list
+  removeLabel?: string; // shown next to the keys on the selected row
 };
 
-const [, setInputValue] = inputSignal;
-
-const getActiveTab = async () => {
+export const getActiveTab = async () => {
   const windowId = chrome.windows.WINDOW_ID_CURRENT;
   const [currentTab] = await chrome.tabs.query({
     active: true,
@@ -198,6 +201,26 @@ const base: Command[] = [
         .filter((tab) => tab.index < currentTab.index)
         .map(({ id }) => id!);
       await chrome.tabs.remove(otherTabIds);
+      window.close();
+    },
+  },
+  {
+    title: "Close Duplicate Tabs",
+    subtitle:
+      "Same URL, in any window. Keeps the one you're on, or else a pinned one",
+    command: async function () {
+      const tabs = await chrome.tabs.query({});
+      const current = await getActiveTab();
+      // which tab of a URL to keep: lower is better
+      const rank = (t: chrome.tabs.Tab) =>
+        t.id === current.id ? 0 : t.active ? 1 : t.pinned ? 2 : 3;
+      const keep = new Map<string, chrome.tabs.Tab>();
+      for (const t of tabs) {
+        const kept = t.url && keep.get(t.url);
+        if (t.url && (!kept || rank(t) < rank(kept))) keep.set(t.url, t);
+      }
+      const extra = tabs.filter((t) => t.url && keep.get(t.url) !== t);
+      if (extra.length) await chrome.tabs.remove(extra.map(({ id }) => id!));
       window.close();
     },
   },
@@ -421,7 +444,7 @@ const base: Command[] = [
   },
   {
     title: "Configure Search engine",
-    url: "chrome://settings/defaultBrowser",
+    url: "chrome://settings/search",
   },
   {
     title: "Configure Default browser",
@@ -473,7 +496,6 @@ const base: Command[] = [
 ];
 
 export default function generalSuggestions(): Command[] {
-  const { isCommand } = parsedInput();
-  if (isCommand) return [];
+  if (inputIsCommand()) return [];
   return base;
 }

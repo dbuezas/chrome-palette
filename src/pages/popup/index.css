@@ -1,0 +1,16 @@
+.list::-webkit-scrollbar {
+  width: 8px;
+}
+.list {
+  scrollbar-color: var(--thumbBG);
+}
+.list::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background-color: var(--thumbBG);
+}
+
+body {
+  position: relative;
+  width: 605px;
+  height: 364px;
+}

@@ -1,0 +1,54 @@
+.App {
+  padding: 0;
+  .input_wrap {
+    display: flex;
+    border-bottom: 0.5px solid var(--input-border-color);
+    padding: 0 20px;
+    .settings {
+      align-self: center;
+      cursor: pointer;
+      margin-left: 10px;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: 25px;
+      line-height: 1;
+    }
+    .mode {
+      flex-shrink: 0;
+      align-self: center;
+      margin-right: 8px;
+      border: 1px solid var(--shortcut-border-color);
+      border-radius: 4px;
+      background-color: var(--shortcut-background-color);
+      padding: 3px 8px;
+      color: var(--shortcut-text-color);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    & input {
+      flex-grow: 1;
+      appearance: none;
+      box-sizing: border-box;
+      outline: 0;
+      border: none;
+      background-color: var(--app-background-color);
+      padding: 20px 0;
+      color: var(--text-color);
+      font-size: 20px;
+      font-family: inherit;
+    }
+  }
+  .list {
+    margin: 0;
+    padding: 0;
+    height: 300px;
+    overflow: auto;
+    .more {
+      z-index: -999;
+      margin-top: -50px;
+      height: 50px;
+    }
+  }
+}
