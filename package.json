@@ -1,7 +1,7 @@
 {
   "name": "chrome-palette",
   "displayName": "Chrome Palette",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Command Palette for Chrome",
   "license": "MIT",
   "packageManager": "bun@1.4.5",
@@ -17,7 +17,7 @@
     "serve:prod": "bun run start:prod & bunx serve dist & bunx open-cli http://localhost:3000/src/pages/popup/ -- 'google chrome' & wait",
     "start": "vite build --watch --mode development --minify false",
     "start:prod": "vite build --watch",
-    "build": "vite build && rm chrome-palette.zip && zip -r9 chrome-palette.zip dist/",
+    "build": "vite build && rm chrome-palette.zip && zip -r9 chrome-palette.zip dist/ -x '*.DS_Store'",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "analyse-bundle": "bunx vite-bundle-visualizer",
