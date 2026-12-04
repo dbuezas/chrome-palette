@@ -59,5 +59,7 @@ createEffect(() => {
   const style = document.documentElement.style;
   style.setProperty("--custom-background", customBackground());
   style.setProperty("--custom-accent", customAccent());
-  style.setProperty("--ink", isDark(customBackground()) ? "#fff" : "#000");
+  const dark = isDark(customBackground());
+  style.setProperty("--ink", dark ? "#fff" : "#000");
+  style.setProperty("--field-shade", dark ? "25%" : "6%");
 });

@@ -169,61 +169,75 @@ const App = () => {
     <>
       <div class="App" onBlur={() => window.close()}>
         <div class="input_wrap">
-          <Show when={inputMode()}>
-            {(name) => (
-              <span class="mode">
-                {name()} {modePrefix().at(-1)}
-              </span>
-            )}
-          </Show>
-          <input
-            class="input"
-            autofocus
-            placeholder="Type to search..."
-            value={modePrefix() ? parsedInput().query : inputValue()}
-            onInput={(e) => {
-              const el = e.currentTarget;
-              const caret = el.selectionStart ?? 0;
-              const before = modePrefix();
-              setInputValue(before + el.value);
-              setSelectedI(0);
-              // entering or leaving a mode moves text into or out of the
-              // badge: keep the caret where the user is typing
-              const after = modePrefix();
-              if (after !== before) {
-                const at = Math.max(0, caret + before.length - after.length);
-                el.setSelectionRange(at, at);
-              }
-            }}
-            onKeyDown={(e) => {
-              // Backspace at the start of the query deletes the ">" (like
-              // plain text would): "h>git" becomes "hgit", out of the mode.
-              const el = e.currentTarget;
-              const prefix = modePrefix();
-              if (
-                e.key === "Backspace" &&
-                !e.metaKey &&
-                !e.ctrlKey &&
-                !e.altKey &&
-                prefix &&
-                el.selectionStart === 0 &&
-                el.selectionEnd === 0
-              ) {
-                e.preventDefault();
-                const keyword = prefix.slice(0, -1);
-                setInputValue(keyword + parsedInput().query);
-                el.setSelectionRange(keyword.length, keyword.length);
-              }
-            }}
-          />
-          <Shortcut onClick={openShortcutSettings} keys={shortcut()} />
-          <button
-            class="settings"
-            title="Settings: website searches"
-            onClick={() => chrome.runtime.openOptionsPage()}
-          >
-            ⚙
-          </button>
+          <div class="field">
+            <svg
+              class="magnifier"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5 21 21" />
+            </svg>
+            <Show when={inputMode()}>
+              {(name) => (
+                <span class="mode">
+                  {name()} {modePrefix().at(-1)}
+                </span>
+              )}
+            </Show>
+            <input
+              class="input"
+              autofocus
+              placeholder="Type to search..."
+              value={modePrefix() ? parsedInput().query : inputValue()}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                const caret = el.selectionStart ?? 0;
+                const before = modePrefix();
+                setInputValue(before + el.value);
+                setSelectedI(0);
+                // entering or leaving a mode moves text into or out of the
+                // badge: keep the caret where the user is typing
+                const after = modePrefix();
+                if (after !== before) {
+                  const at = Math.max(0, caret + before.length - after.length);
+                  el.setSelectionRange(at, at);
+                }
+              }}
+              onKeyDown={(e) => {
+                // Backspace at the start of the query deletes the ">" (like
+                // plain text would): "h>git" becomes "hgit", out of the mode.
+                const el = e.currentTarget;
+                const prefix = modePrefix();
+                if (
+                  e.key === "Backspace" &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.altKey &&
+                  prefix &&
+                  el.selectionStart === 0 &&
+                  el.selectionEnd === 0
+                ) {
+                  e.preventDefault();
+                  const keyword = prefix.slice(0, -1);
+                  setInputValue(keyword + parsedInput().query);
+                  el.setSelectionRange(keyword.length, keyword.length);
+                }
+              }}
+            />
+            <Shortcut onClick={openShortcutSettings} keys={shortcut()} />
+            <button
+              class="settings"
+              title="Settings: website searches"
+              onClick={() => chrome.runtime.openOptionsPage()}
+            >
+              ⚙
+            </button>
+          </div>
         </div>
         <ul class="list">
           <For each={filteredCommands()}>

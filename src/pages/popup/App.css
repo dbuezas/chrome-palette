@@ -2,8 +2,27 @@
   padding: 0;
   .input_wrap {
     display: flex;
-    border-bottom: 0.5px solid var(--input-border-color);
-    padding: 0 20px;
+    padding: 7px 9px 6px;
+    /* the search field: a pill, darker than the background, with a magnifier */
+    .field {
+      display: flex;
+      flex-grow: 1;
+      align-items: center;
+      border-radius: 999px;
+      background-color: color-mix(
+        in srgb,
+        var(--app-background-color),
+        #000 var(--field-shade)
+      );
+      padding: 0 12px 0 16px;
+    }
+    .magnifier {
+      flex-shrink: 0;
+      margin-right: 10px;
+      width: 18px;
+      height: 18px;
+      opacity: 0.6;
+    }
     .settings {
       align-self: center;
       cursor: pointer;
@@ -33,10 +52,10 @@
       box-sizing: border-box;
       outline: 0;
       border: none;
-      background-color: var(--app-background-color);
-      padding: 20px 0;
+      background: none;
+      padding: 11px 0;
       color: var(--text-color);
-      font-size: 20px;
+      font-size: 18px;
       font-family: inherit;
     }
   }
