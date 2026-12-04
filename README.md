@@ -142,6 +142,13 @@ The tests download Chrome for Testing to `.cache/` the first time.
 
 > PRs welcome!
 
+## Publishing
+
+Pushing a version tag (`v2.4.0`) runs `.github/workflows/publish.yml`: it builds the extension, uploads it to
+the Chrome Web Store and submits it for review. It needs 4 repository secrets: `CLIENT_ID` and
+`CLIENT_SECRET` (a Google Cloud OAuth client, with the Chrome Web Store API enabled), `REFRESH_TOKEN`
+(from `bunx chrome-webstore-upload-keys`) and `PUBLISHER_ID` (Developer Dashboard → Settings).
+
 ## Full Manual testing
 
 Import the `dist` folder as an unpacked extension in chrome. This folder is rebuilt on changes when using `bun start`
