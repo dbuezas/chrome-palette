@@ -15,9 +15,12 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
       title: title || "Untitled",
       subtitle: niceUrl(url),
       icon: faviconURL(url),
-      command: () => {
-        chrome.tabs.update(id!, { highlighted: true });
-        chrome.windows.update(windowId!, { focused: true });
+      command: async () => {
+        // active, not highlighted: highlighted only adds the tab to the
+        // selection, and that doesn't always switch to it. Wait for both
+        // before the popup closes.
+        await chrome.tabs.update(id!, { active: true });
+        await chrome.windows.update(windowId!, { focused: true });
         window.close();
       },
       removeLabel: "Close tab",

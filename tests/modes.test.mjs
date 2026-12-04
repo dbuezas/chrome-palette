@@ -516,3 +516,48 @@ test("selecting a removable row doesn't reflow it: its hint keeps its room", asy
   assert.deepEqual(after, before);
   await page.close();
 });
+
+test("t>: Enter switches to the tab, from a tab in a group too", async () => {
+  const page = await openPopup(ctx, { script: "window.close = () => {};" });
+  const ids = await page.evaluate(async () => {
+    const make = async (t) =>
+      (
+        await chrome.tabs.create({
+          url: "data:text/html,<title>" + t + "</title>x",
+          active: false,
+        })
+      ).id;
+    const here = (await chrome.tabs.getCurrent()).id;
+    const mate = await make("Group mate");
+    const target = await make("Switch target");
+    const grouped = await make("Grouped target");
+    await chrome.tabs.group({ tabIds: [here, mate] });
+    await chrome.tabs.group({ tabIds: [grouped] });
+    return { here, target, grouped };
+  });
+  await wait(300);
+  const active = () =>
+    page.evaluate(
+      async () =>
+        (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id
+    );
+  for (const [query, id] of [
+    ["t>switch target", ids.target],
+    ["t>grouped target", ids.grouped],
+    ["t>group mate", null],
+  ]) {
+    // back to the popup's tab, in its group, then switch
+    await page.evaluate(
+      (id) => chrome.tabs.update(id, { active: true }),
+      ids.here
+    );
+    await page.bringToFront();
+    await wait(200);
+    await setInput(page, query);
+    await page.keyboard.press("Enter");
+    await wait(300);
+    if (id) assert.equal(await active(), id, query);
+    else assert.notEqual(await active(), ids.here, query);
+  }
+  await page.close();
+});

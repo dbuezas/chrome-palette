@@ -14,9 +14,10 @@ const commands = createLazyResource(baseCommands, async () => {
   const actions: Command[] = allTabs.map(({ title, url, id, windowId }) => ({
     title: `Sound/Audio tab: ${title}`,
     icon: faviconURL(url),
-    command: () => {
-      chrome.tabs.update(id!, { highlighted: true });
-      chrome.windows.update(windowId!, { focused: true });
+    command: async () => {
+      // active, as in t> (highlighted doesn't always switch)
+      await chrome.tabs.update(id!, { active: true });
+      await chrome.windows.update(windowId!, { focused: true });
       window.close();
     },
   }));
