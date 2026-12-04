@@ -243,7 +243,6 @@ const base: Command[] = [
     command: async function () {
       const currentTab = await getActiveTab();
       await chrome.tabs.move(currentTab.id!, { index: 0 });
-      window.close();
     },
   },
   {
@@ -251,7 +250,6 @@ const base: Command[] = [
     command: async function () {
       const currentTab = await getActiveTab();
       await chrome.tabs.move(currentTab.id!, { index: -1 });
-      window.close();
     },
   },
   {
@@ -259,9 +257,8 @@ const base: Command[] = [
     command: async function () {
       const currentTab = await getActiveTab();
       await chrome.tabs.move(currentTab.id!, {
-        index: currentTab.index - 1,
+        index: Math.max(0, currentTab.index - 1),
       });
-      window.close();
     },
   },
   {
@@ -271,7 +268,6 @@ const base: Command[] = [
       await chrome.tabs.move(currentTab.id!, {
         index: currentTab.index + 1,
       });
-      window.close();
     },
   },
   {
@@ -288,7 +284,8 @@ const base: Command[] = [
         currentWindow: true,
         active: true,
       });
-      await chrome.windows.create({ tabId: tab.id });
+      // not focused: the popup stays open (its window keeps the focus)
+      await chrome.windows.create({ tabId: tab.id, focused: false });
     },
   },
   {
@@ -366,12 +363,13 @@ const base: Command[] = [
         (win) => win.id !== currentWindow.id
       );
       const prevWindow = otherWindows[0];
-      await chrome.windows.update(prevWindow.id!, { focused: true });
+      if (!prevWindow) return;
+      // the other window isn't focused, so the popup stays open
       await chrome.tabs.move(currentTab.id!, {
         windowId: prevWindow.id,
         index: -1,
       });
-      await chrome.tabs.update(currentTab.id!, { highlighted: true });
+      await chrome.tabs.update(currentTab.id!, { active: true });
     },
   },
   {
@@ -470,6 +468,26 @@ const base: Command[] = [
   {
     title: "Configure System & Proxy",
     url: "chrome://settings/system",
+  },
+  {
+    title: "Configure Performance (Memory Saver)",
+    url: "chrome://settings/performance",
+  },
+  {
+    title: "Configure Appearance",
+    url: "chrome://settings/appearance",
+  },
+  {
+    title: "Configure Downloads",
+    url: "chrome://settings/downloads",
+  },
+  {
+    title: "Chrome Version Details",
+    url: "chrome://version",
+  },
+  {
+    title: "Inspect Devices (DevTools)",
+    url: "chrome://inspect",
   },
   {
     title: "Reset chrome settings",

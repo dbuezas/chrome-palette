@@ -49,3 +49,17 @@ li.Entry {
     }
   }
 }
+
+/* Compact rows (settings): less padding, so more rows fit */
+body.compact li.Entry {
+  .text {
+    padding: 4px 0;
+  }
+  & img {
+    margin-top: 5px;
+  }
+  .img_big {
+    width: 22px;
+    height: 22px;
+  }
+}

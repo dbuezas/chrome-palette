@@ -1,7 +1,12 @@
 /* Colors and font of the extension's pages (popup and options). The theme
    attribute on <body> comes from util/theme.ts; any element with a theme
-   attribute gets that theme's colors (the options page previews them). */
+   attribute gets that theme's colors (the options page previews them).
+   --ink is white on dark themes and black on light ones: shades are mixed
+   from the background and it. --field-shade: how much darker than the
+   background the search field is (like Chrome's address bar). */
 [theme="Light"] {
+  --ink: #000;
+  --field-shade: 6%;
   --app-background-color: #fefefe;
   --entry-hover-background-color: #ebebeb88;
   --entry-matched-text: #0072dd;
@@ -18,6 +23,8 @@
 }
 
 [theme="Dark"] {
+  --ink: #fff;
+  --field-shade: 25%;
   --app-background-color: #323232;
   --entry-hover-background-color: #7d7d7d44;
   --entry-matched-text: #54a9f8;
@@ -36,6 +43,8 @@
    Dracula (draculatheme.com), Nord (arcticicestudio), Gruvbox (morhetz),
    Solarized (Ethan Schoonover). Only ones that look clearly different. */
 [theme="Dracula"] {
+  --ink: #fff;
+  --field-shade: 25%;
   --app-background-color: #282a36;
   --entry-hover-background-color: #44475a66;
   --entry-matched-text: #bd93f9;
@@ -52,6 +61,8 @@
 }
 
 [theme="Nord"] {
+  --ink: #fff;
+  --field-shade: 25%;
   --app-background-color: #2e3440;
   --entry-hover-background-color: #3b425266;
   --entry-matched-text: #88c0d0;
@@ -68,6 +79,8 @@
 }
 
 [theme="Gruvbox"] {
+  --ink: #fff;
+  --field-shade: 25%;
   --app-background-color: #282828;
   --entry-hover-background-color: #3c383666;
   --entry-matched-text: #fabd2f;
@@ -84,6 +97,8 @@
 }
 
 [theme="Solarized Light"] {
+  --ink: #000;
+  --field-shade: 6%;
   --app-background-color: #fdf6e3;
   --entry-hover-background-color: #eee8d588;
   --entry-matched-text: #268bd2;

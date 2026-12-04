@@ -1,0 +1,29 @@
+# Publishes the extension to the Chrome Web Store when a version tag
+# (v2.4.0, ...) is pushed: builds it, uploads the zip and submits it for
+# review. Needs the secrets CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN and
+# PUBLISHER_ID (see "Publishing" in the README).
+name: Publish to the Chrome Web Store
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx vite build
+      # the store wants manifest.json at the top of the zip
+      - run: cd dist && zip -qr9 ../store.zip . -x '*.DS_Store'
+      - name: Upload and submit for review
+        run: npx --yes -p chrome-webstore-upload-cli@4 chrome-webstore-upload --source store.zip
+        env:
+          EXTENSION_ID: hjkpneggcnclhpkddehdhlkeljclcnbo
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+          PUBLISHER_ID: ${{ secrets.PUBLISHER_ID }}

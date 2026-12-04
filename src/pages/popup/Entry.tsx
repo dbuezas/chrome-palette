@@ -46,8 +46,8 @@ export default function Entry(props: {
       classList={{
         selected: props.isSelected,
       }}
-      onClick={() => {
-        runCommand(props.command);
+      onClick={(e) => {
+        runCommand(props.command, e.metaKey || e.ctrlKey);
       }}
       ref={(el) => {
         createEffect(() => {
@@ -91,19 +91,24 @@ export default function Entry(props: {
           </Show>
         </div>
       </div>
-      <Show when={props.isSelected && props.command.remove}>
+      <Show when={props.command.remove}>
         {(remove) => (
-          // the selected row says what Shift+Backspace does; a click does it too
+          // the selected row says what Shift+Backspace does; a click does it
+          // too. Every removable row keeps its room (hidden), so selecting
+          // one doesn't reflow its text.
           <span
             class="Shortcut remove"
+            classList={{ shown: props.isSelected }}
             onClick={(e) => {
               e.stopPropagation();
               remove()(props.command);
             }}
           >
-            {props.command.removeLabel ?? "Remove"}
-            <kbd>⇧</kbd>
-            <kbd>⌫</kbd>
+            <span class="label">{props.command.removeLabel ?? "Remove"}</span>
+            <span class="Shortcut">
+              <kbd>⇧</kbd>
+              <kbd>⌫</kbd>
+            </span>
           </span>
         )}
       </Show>

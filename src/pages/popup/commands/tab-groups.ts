@@ -1,15 +1,11 @@
 import { BuiltinKeyword } from "~/util/modes";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
+import { TAB_GROUPS as PERMISSIONS } from "~/util/tab-groups-permission";
 
 import { faviconURL } from "../Entry";
 import { Command, getActiveTab } from "./general";
 
 const KEYWORD: BuiltinKeyword = "tg";
-
-// Optional, asked the first time tg> is used (see downloads.ts for why)
-const PERMISSIONS: chrome.permissions.Permissions = {
-  permissions: ["tabGroups"],
-};
 
 const askPermission: Command = {
   title: "Allow access to your tab groups",

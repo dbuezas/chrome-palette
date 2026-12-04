@@ -1,12 +1,18 @@
-.list::-webkit-scrollbar {
-  width: 8px;
-}
+/* no native scrollbar: ScrollThumb draws one over the rows */
 .list {
-  scrollbar-color: var(--thumbBG);
+  scrollbar-width: none;
 }
-.list::-webkit-scrollbar-thumb {
+.list_wrap {
+  position: relative;
+}
+.scroll_thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
   border-radius: 5px;
   background-color: var(--thumbBG);
+  width: 8px;
+  touch-action: none;
 }
 
 body {

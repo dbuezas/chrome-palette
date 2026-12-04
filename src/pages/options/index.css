@@ -177,3 +177,39 @@ button:disabled {
   font-size: 11px;
   font-family: system-ui;
 }
+
+p.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+p.setting input[type="checkbox"] {
+  margin: 0;
+  width: auto;
+}
+select {
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  background: var(--app-background-color);
+  padding: 6px 8px;
+  color: var(--text-color);
+  font: inherit;
+}
+/* a label that looks like a button, around a hidden file input */
+label.button {
+  cursor: pointer;
+  border: 1px solid var(--entry-selected-border-color);
+  border-radius: 4px;
+  background: var(--entry-selected-background-color);
+  padding: 6px 12px;
+  color: var(--entry-selected-text-color);
+}
+label.button:hover {
+  border-color: var(--input-border-color);
+}
+label.button input {
+  display: none;
+}
+.error-note {
+  color: var(--error-color);
+}
