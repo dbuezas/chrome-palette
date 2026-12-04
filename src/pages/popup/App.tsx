@@ -8,7 +8,6 @@ import {
   createResource,
   createSignal,
   on,
-  onMount,
 } from "solid-js";
 
 import Entry from "./Entry";
@@ -73,11 +72,11 @@ const allCommands = createMemo(() => {
 });
 
 const commandsLimit = 75;
-// The first frame draws only the rows that fit: the list is 300px tall and
-// the smallest row (compact, no subtitle) 26px, so 12; 15 leaves room for a
-// smaller font. Laying out all 75 rows took ~40% of the popup's own startup
-// time. The rest come once the page has loaded (see App).
-const firstPaintRows = 15;
+// The first frame draws only the rows that fit, plus one: the list is 300px
+// tall and the smallest row 38px (26px compact), so 8 (12). Each row costs
+// time before Chrome shows the popup. The rest come once the page has loaded
+// (see App).
+const firstPaintRows = compactRows() ? 13 : 9;
 
 const [scrollIndex, setScrollIndex] = createSignal(firstPaintRows);
 
@@ -168,8 +167,20 @@ window.addEventListener("keydown", (e) => {
   action();
 });
 
+// true just after the first frame Chrome shows (it shows the popup once the
+// page has loaded): the work that can wait until then
+const [loaded, setLoaded] = createSignal(false);
+addEventListener(
+  "load",
+  () => requestAnimationFrame(() => setTimeout(() => setLoaded(true))),
+  { once: true }
+);
+
 const PinWarning = () => {
-  const [userSettings] = createResource(() => chrome.action.getUserSettings());
+  // once the page has loaded: chrome.action takes time to set up
+  const [userSettings] = createResource(loaded, () =>
+    chrome.action.getUserSettings()
+  );
   const isNotPinned = createMemo(
     () => userSettings() && userSettings()?.isOnToolbar === false
   );
@@ -186,13 +197,8 @@ const App = () => {
   createEffect(() => document.body.classList.toggle("compact", compactRows()));
   // the other rows only once the page has loaded: Chrome shows the popup
   // then (it waits for every image), and their icons would make it wait
-  onMount(() => {
-    const more = () =>
-      requestAnimationFrame(() =>
-        setTimeout(() => setScrollIndex((i) => Math.max(i, commandsLimit)))
-      );
-    if (document.readyState === "complete") more();
-    else addEventListener("load", more, { once: true });
+  createEffect(() => {
+    if (loaded()) setScrollIndex((i) => Math.max(i, commandsLimit));
   });
   createEffect(
     on(inputValue, () => setScrollIndex(commandsLimit), { defer: true })
