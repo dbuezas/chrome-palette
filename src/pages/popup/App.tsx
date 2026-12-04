@@ -12,6 +12,7 @@ import {
 } from "solid-js";
 
 import Entry from "./Entry";
+import ScrollThumb from "./ScrollThumb";
 import Shortcut from "./Shortcut";
 import audibleTabSuggestions from "./commands/audio";
 import bookmarkThisSuggestions from "./commands/bookmark-this";
@@ -181,6 +182,7 @@ const PinWarning = () => {
   );
 };
 const App = () => {
+  let list!: HTMLUListElement;
   createEffect(() => document.body.classList.toggle("compact", compactRows()));
   onMount(() =>
     requestAnimationFrame(() =>
@@ -264,25 +266,30 @@ const App = () => {
             </button>
           </div>
         </div>
-        <ul class="list">
-          <For each={filteredCommands()}>
-            {(command, i) => {
-              const isSelected = createMemo(() => i() === selectedI());
-              return (
-                <Entry
-                  isSelected={isSelected()}
-                  highlights={rows()[i()]?.highlights ?? []}
-                  command={command}
-                />
-              );
-            }}
-          </For>
-          {/* near the end of the list: show more */}
-          <div
-            class="more"
-            ref={(el) => onVisible(el, () => setScrollIndex(scrollIndex() * 2))}
-          />
-        </ul>
+        <div class="list_wrap">
+          <ul class="list" ref={(el) => (list = el)}>
+            <For each={filteredCommands()}>
+              {(command, i) => {
+                const isSelected = createMemo(() => i() === selectedI());
+                return (
+                  <Entry
+                    isSelected={isSelected()}
+                    highlights={rows()[i()]?.highlights ?? []}
+                    command={command}
+                  />
+                );
+              }}
+            </For>
+            {/* near the end of the list: show more */}
+            <div
+              class="more"
+              ref={(el) =>
+                onVisible(el, () => setScrollIndex(scrollIndex() * 2))
+              }
+            />
+          </ul>
+          <ScrollThumb list={() => list} />
+        </div>
       </div>
       <PinWarning />
     </>
