@@ -1,7 +1,7 @@
 {
   "name": "chrome-palette",
   "displayName": "Chrome Palette",
-  "version": "2.3.2",
+  "version": "2.4.0",
   "description": "Command Palette for Chrome",
   "license": "MIT",
   "packageManager": "bun@1.4.5",
