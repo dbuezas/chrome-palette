@@ -30,7 +30,6 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Modes to search tabs, bookmarks, history, downloads and more (see below)
 - Your own website searches, like `g>` for Google
 - ⌘+Enter (Ctrl+Enter) opens a page in the background and keeps the palette open
-- Shift+Backspace hides a command you never use (the settings show it again)
 - Themes: Dark, Light, or following the OS, plus Dracula, Nord, Gruvbox, Solarized Light, and Custom: you pick its background and accent colors
 - See standard shortcuts
 

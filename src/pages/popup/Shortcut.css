@@ -19,10 +19,26 @@
     text-decoration: inherit;
     text-transform: uppercase;
   }
+  /* the label above the keys, to take less width */
   &.remove {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    visibility: hidden;
     cursor: pointer;
+    margin-left: 8px;
     color: var(--text-color);
     white-space: nowrap;
     opacity: 0.8;
+    &.shown {
+      visibility: visible;
+    }
+    .label {
+      font-size: 11px;
+    }
+    kbd:first-child {
+      margin-left: 0;
+    }
   }
 }

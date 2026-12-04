@@ -219,7 +219,7 @@ test("t>: Shift+Backspace closes the selected tab and keeps the popup open", asy
   assert.equal((await titles(page))[0], "Tab two");
   // the selected row (only that one) says what Shift+Backspace does
   assert.deepEqual(
-    await page.$$eval("li.Entry .Shortcut.remove", (l) =>
+    await page.$$eval("li.Entry .Shortcut.remove.shown", (l) =>
       l.map(
         (e) => e.closest("li").classList.contains("selected") && e.textContent
       )
@@ -474,5 +474,45 @@ test("calculator: typed math shows the result and the whole line; both copy", as
   await page.keyboard.press("Tab");
   await wait(100);
   assert.equal(await badge(page), "Calculator =");
+  await page.close();
+});
+
+test("selecting a removable row doesn't reflow it: its hint keeps its room", async () => {
+  const page = await openPopup(ctx);
+  const long = "A very long tab title ".repeat(6).trim();
+  // two rows: the long one, then a short one to move the selection to
+  await page.evaluate(async (t) => {
+    for (const title of [t, "A very long tab, short"])
+      await chrome.tabs.create({
+        url: "data:text/html,<title>" + title + "</title>x",
+        active: false,
+      });
+  }, long);
+  await wait(300);
+  await page.bringToFront();
+  await setInput(page, "t>a very long tab");
+  assert.equal((await titles(page)).length, 2);
+  // the long row's text box, and whether it is the selected row
+  const state = () =>
+    page.$$eval(
+      "li.Entry",
+      (rows, t) => {
+        const li = rows.find(
+          (r) => r.querySelector(".title").textContent === t
+        );
+        const box = li.querySelector(".text");
+        return [
+          li.classList.contains("selected"),
+          box.offsetWidth,
+          box.offsetHeight,
+        ];
+      },
+      long
+    );
+  const [wasSelected, ...before] = await state();
+  await page.keyboard.press("ArrowDown"); // 2 rows: the selection swaps
+  const [isSelected, ...after] = await state();
+  assert.notEqual(isSelected, wasSelected);
+  assert.deepEqual(after, before);
   await page.close();
 });
