@@ -51,7 +51,9 @@ export default function Entry(props: {
       }}
       ref={(el) => {
         createEffect(() => {
-          if (props.isSelected) {
+          // not while the page loads: the list starts at the top anyway,
+          // and it would lay out the page before the first frame
+          if (props.isSelected && document.readyState === "complete") {
             el.scrollIntoView({ behavior: "auto", block: "nearest" });
           }
         });
@@ -72,20 +74,10 @@ export default function Entry(props: {
       </Show>
 
       <div class="text">
-        <div class="title">
-          <Show when={parsedInput().query} fallback={props.command.title}>
-            {title()}
-          </Show>
-        </div>
+        <div class="title">{title()}</div>
+        <div class="subtitle">{subtitle()}</div>
         <div class="subtitle">
-          <Show when={parsedInput().query} fallback={props.command.subtitle}>
-            {subtitle()}
-          </Show>
-        </div>
-        <div class="subtitle">
-          <Show when={parsedInput().query} fallback={props.command.url}>
-            {url()}
-          </Show>
+          {url()}
           <Show when={props.command.lastVisitTime}>
             {(time) => <span class="time_ago">{timeAgo(time())}</span>}
           </Show>
