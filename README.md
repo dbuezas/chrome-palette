@@ -177,6 +177,7 @@ Import the `dist` folder as an unpacked extension in chrome. This folder is rebu
 
 | Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Old measurement | Startup, M5 (20× slower ÷ 20) |
 | ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | --------------- | ----------------------------- |
+| v2.4.1 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       |                 | 7.6ms                         |
 | v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       |                 | 8.3ms                         |
 | v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       |                 | 11.6ms                        |
 | v2.0.0 (2024)             | SolidJS        | Vite    | V3       | Self Made                    | 79kb       | 38Kb       | 99ms            | 8.0ms                         |
