@@ -46,8 +46,8 @@ export default function Entry(props: {
       classList={{
         selected: props.isSelected,
       }}
-      onClick={() => {
-        runCommand(props.command);
+      onClick={(e) => {
+        runCommand(props.command, e.metaKey || e.ctrlKey);
       }}
       ref={(el) => {
         createEffect(() => {

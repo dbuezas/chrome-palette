@@ -1,8 +1,15 @@
-// Commands on the current tab and window.
+// Commands on the current tab and window, and the palette's own settings.
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test } from "vitest";
 
-import { launch, openPopup, setInput, titles, wait } from "./helpers.mjs";
+import {
+  badge,
+  launch,
+  openPopup,
+  setInput,
+  titles,
+  wait,
+} from "./helpers.mjs";
 
 let ctx;
 beforeAll(async () => (ctx = await launch()));
@@ -155,6 +162,54 @@ test("Merge All Windows moves every tab into this window", async () => {
   );
   assert.ok(!state.windows.includes(other));
   await page.close();
+});
+
+test("⌘+Enter opens a page in the background and keeps the popup open", async () => {
+  const page = await openPopup(ctx, {
+    script:
+      stubs +
+      `chrome.tabs.create = async (o) => { window.__created.push(o); return {}; };`,
+  });
+  await setInput(page, "g>cats");
+  await page.keyboard.down("Meta");
+  await page.keyboard.press("Enter");
+  await page.keyboard.up("Meta");
+  await wait(200);
+  const created = await page.evaluate(() => window.__created);
+  assert.deepEqual(created, [
+    { url: "https://www.google.com/search?q=cats", active: false },
+  ]);
+  assert.equal(await closed(page), false);
+  await page.close();
+});
+
+test("settings: open in a mode, compact rows; import a settings file", async () => {
+  const options = await ctx.browser.newPage();
+  await options.goto(ctx.url("options"));
+  await options.waitForSelector("#start-mode");
+  await options.select("#start-mode", "t");
+  await options.click("#compact");
+  await wait(200);
+
+  const page = await openPopup(ctx, { script: stubs });
+  assert.equal(await badge(page), "Tabs >");
+  assert.ok(
+    await page.evaluate(() => document.body.classList.contains("compact"))
+  );
+  await page.close();
+
+  // import: a file with other values; the page reloads with them
+  const file = "/tmp/chrome-palette-settings-test.json";
+  const fs = await import("node:fs");
+  fs.writeFileSync(file, JSON.stringify({ startMode: "", compactRows: false }));
+  const input = await options.$("label.button input[type=file]");
+  await input.uploadFile(file);
+  await options.waitForNavigation().catch(() => {});
+  await options.waitForSelector("#start-mode");
+  assert.equal(await options.$eval("#start-mode", (s) => s.value), "");
+  assert.equal(await options.$eval("#compact", (c) => c.checked), false);
+  fs.unlinkSync(file);
+  await options.close();
 });
 
 test("Group Tabs by Site groups each site with 2 or more tabs", async () => {

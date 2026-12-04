@@ -29,6 +29,8 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Fuzzy search of commands, fast even with a huge history (the search runs in a web worker)
 - Modes to search tabs, bookmarks, history, downloads and more (see below)
 - Your own website searches, like `g>` for Google
+- ⌘+Enter (Ctrl+Enter) opens a page in the background and keeps the palette open
+- Shift+Backspace hides a command you never use (the settings show it again)
 - Themes: Dark, Light, or following the OS, plus Dracula, Nord, Gruvbox, Solarized Light, and Custom: you pick its background and accent colors
 - See standard shortcuts
 
@@ -67,7 +69,9 @@ Click the ⚙ in the palette (or open the extension's options) to:
 
 - See and change the shortcut that opens the palette
 - Pick a theme, or the two colors of the Custom one
+- Open the palette in a mode (like `t>`), and use compact rows to see more results
 - Add, edit or remove website searches: a name, a keyword and a URL where `%s` is the search text
+- Export your settings to a file, or import them from one
 
 ## Command list
 

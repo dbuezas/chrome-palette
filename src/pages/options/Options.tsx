@@ -1,6 +1,15 @@
 import { For, Index, Show, createMemo, createSignal } from "solid-js";
 
 import Shortcut from "~/Shortcut";
+import { BUILTIN_MODES } from "~/util/modes";
+import {
+  compactRows,
+  exportSettings,
+  importSettings,
+  setCompactRows,
+  setStartMode,
+  startMode,
+} from "~/util/settings";
 import { openShortcutSettings, shortcut } from "~/util/shortcut";
 import {
   THEMES,
@@ -36,6 +45,26 @@ const Options = () => {
     saveSearches(rows());
     setStored(loadSearches());
     setRows(copy(stored()));
+  };
+
+  const [importNote, setImportNote] = createSignal("");
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([exportSettings()], { type: "application/json" })
+    );
+    a.download = "chrome-palette-settings.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const upload = async (file?: File) => {
+    if (!file) return;
+    try {
+      importSettings(await file.text());
+      location.reload(); // every setting is read again from storage
+    } catch (e) {
+      setImportNote((e as Error).message);
+    }
   };
 
   return (
@@ -106,6 +135,38 @@ const Options = () => {
           )}
         </For>
       </div>
+
+      <h2>Palette</h2>
+      <p class="setting">
+        <label for="start-mode">Open the palette in</label>
+        <select
+          id="start-mode"
+          value={startMode()}
+          onChange={(e) => setStartMode(e.currentTarget.value)}
+        >
+          <option value="">the normal list</option>
+          <For each={Object.entries(BUILTIN_MODES)}>
+            {([keyword, name]) => (
+              <option value={keyword}>
+                {name} ({keyword === "=" ? "=" : keyword + ">"})
+              </option>
+            )}
+          </For>
+        </select>
+      </p>
+      <p class="setting">
+        <input
+          id="compact"
+          type="checkbox"
+          checked={compactRows()}
+          onChange={(e) => setCompactRows(e.currentTarget.checked)}
+        />
+        <label for="compact">Compact rows: more results fit</label>
+      </p>
+      <p class="note">
+        Tip: <kbd>⌘</kbd>+<kbd>Enter</kbd> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)
+        opens a page in the background and keeps the palette open.
+      </p>
 
       <h2>Website searches</h2>
       <p>
@@ -189,6 +250,26 @@ const Options = () => {
           <button class="primary" disabled={hasErrors()} onClick={save}>
             Save
           </button>
+        </Show>
+      </div>
+
+      <h2>Backup</h2>
+      <p>
+        Save your settings to a file (theme, website searches and the rest), or
+        load them from one.
+      </p>
+      <div class="buttons">
+        <button onClick={download}>Export settings</button>
+        <label class="button">
+          Import settings
+          <input
+            type="file"
+            accept="application/json,.json"
+            onChange={(e) => upload(e.currentTarget.files?.[0])}
+          />
+        </label>
+        <Show when={importNote()}>
+          <span class="error-note">{importNote()}</span>
         </Show>
       </div>
     </main>

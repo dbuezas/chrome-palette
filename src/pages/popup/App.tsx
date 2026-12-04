@@ -29,6 +29,7 @@ import windowSuggestions from "./commands/windows";
 import { createSearch } from "./search/search";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
+import { compactRows } from "./util/settings";
 import { openShortcutSettings, shortcut } from "./util/shortcut";
 import {
   input as inputValue,
@@ -105,9 +106,12 @@ createEffect(() => {
   setSelectedI(0);
 });
 
-export const runCommand = async (command: Command) => {
+// background (⌘+Enter, ⌘+click): a url opens in a tab behind this one and
+// the popup stays open, to open more
+export const runCommand = async (command: Command, background = false) => {
   if (!command.transient) storeLastUsed(command);
-  if ("url" in command) chrome.tabs.create({ url: command.url });
+  if ("url" in command)
+    chrome.tabs.create({ url: command.url, active: !background });
   command.command?.();
 };
 
@@ -142,6 +146,13 @@ window.addEventListener(
   true
 );
 window.addEventListener("keydown", (e) => {
+  // ⌘+Enter (Ctrl+Enter): open in the background, keep the popup open
+  const onlyCmd = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey;
+  if (e.key === "Enter" && onlyCmd) {
+    e.preventDefault();
+    runCommand(filteredCommands()[selectedI()], true);
+    return;
+  }
   if (e.shiftKey || e.metaKey || e.altKey || e.ctrlKey) return; // plain keys only
   const action = keys[e.key];
   if (!action) return;
@@ -163,6 +174,7 @@ const PinWarning = () => {
   );
 };
 const App = () => {
+  createEffect(() => document.body.classList.toggle("compact", compactRows()));
   createEffect(() => {
     inputValue();
     setScrollIndex(commandsLimit);
