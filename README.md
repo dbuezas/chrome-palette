@@ -175,20 +175,22 @@ Import the `dist` folder as an unpacked extension in chrome. This folder is rebu
 
 ## History
 
-| Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Startup, 20× slower | Startup |
-| ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | ------------------- | ------- |
-| v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       | 142ms               | 9ms     |
-| v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       | 191ms               | 12ms    |
-| v2.0.0 (2024)             | SolidJS        | Vite    | V3       | Self Made                    | 79kb       | 38Kb       | 156ms               | 10ms    |
-| v1.2.1 (2022)             | Preact         | ESBuild | V2       | Forked react-command-palette | 180kb      | 60Kb       | 173ms               | 10ms    |
-| v1.0.0 (2021)             | React          | ESBuild | V2       | react-command-palette        | 287kb      | 93Kb       | 285ms               | 15ms    |
-| Empty page, for reference |                |         | V3       |                              |            |            | 60ms                | 3ms     |
+| Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Startup, 20× slower | Startup | Popup opened |
+| ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | ------------------- | ------- | ------------ |
+| v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       | 142ms               | 9ms     | 26ms         |
+| v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       | 191ms               | 12ms    | 29ms         |
+| v2.0.0 (2024)             | SolidJS        | Vite    | V3       | Self Made                    | 79kb       | 38Kb       | 156ms               | 10ms    | 27ms         |
+| v1.2.1 (2022)             | Preact         | ESBuild | V2       | Forked react-command-palette | 180kb      | 60Kb       | 173ms               | 10ms    | 27ms         |
+| v1.0.0 (2021)             | React          | ESBuild | V2       | react-command-palette        | 287kb      | 93Kb       | 285ms               | 15ms    | 33ms         |
+| Empty page, for reference |                |         | V3       |                              |            |            | 60ms                | 3ms     | 22ms         |
 
-Startup is the time from opening the popup until its first rows are on the page and laid out: the median of 25 runs on
-a MacBook Air M5, in Chrome for Testing 158. "20× slower" is the same with the CPU slowed down 20 times (Chrome's CPU
-throttling), so the differences are large enough to measure well; at full speed they are a few milliseconds. The empty
-page is an extension page with one row and no script: the floor, what any extension page costs. Chrome no longer runs
-Manifest V2, so the v1 builds were measured with only their manifest rewritten to V3.
+Startup is the time from the start of loading the popup page until its first rows are on the page and laid out: the
+median of 25 runs on a MacBook Air M5, in Chrome for Testing 158. "20× slower" is the same with the CPU slowed down 20
+times (Chrome's CPU throttling), so the differences are large enough to measure well; at full speed they are a few
+milliseconds. "Popup opened" is the whole path at full speed: from `chrome.action.openPopup()` until the rows are laid
+out, the popup window included (about 11ms of it, the same for every version), in a Chrome with no other extensions.
+The empty page is an extension page with one row and no script: the floor, what any extension page costs. Chrome no
+longer runs Manifest V2, so the v1 builds were measured with only their manifest rewritten to V3.
 
 # Previous art
 
