@@ -7,6 +7,8 @@ import {
   createMemo,
   createResource,
   createSignal,
+  on,
+  onMount,
 } from "solid-js";
 
 import Entry from "./Entry";
@@ -70,8 +72,13 @@ const allCommands = createMemo(() => {
 });
 
 const commandsLimit = 75;
+// The first frame draws only the rows that fit: the list is 300px tall and
+// the smallest row (compact, no subtitle) 26px, so 12; 15 leaves room for a
+// smaller font. Laying out all 75 rows took ~40% of the popup's own startup
+// time. The rest come right after that frame (see App).
+const firstPaintRows = 15;
 
-const [scrollIndex, setScrollIndex] = createSignal(commandsLimit);
+const [scrollIndex, setScrollIndex] = createSignal(firstPaintRows);
 
 const matches = createSearch(
   allCommands,
@@ -175,10 +182,14 @@ const PinWarning = () => {
 };
 const App = () => {
   createEffect(() => document.body.classList.toggle("compact", compactRows()));
-  createEffect(() => {
-    inputValue();
-    setScrollIndex(commandsLimit);
-  });
+  onMount(() =>
+    requestAnimationFrame(() =>
+      setTimeout(() => setScrollIndex((i) => Math.max(i, commandsLimit)))
+    )
+  );
+  createEffect(
+    on(inputValue, () => setScrollIndex(commandsLimit), { defer: true })
+  );
   return (
     <>
       <div class="App" onBlur={() => window.close()}>
