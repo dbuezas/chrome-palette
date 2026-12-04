@@ -175,21 +175,22 @@ Import the `dist` folder as an unpacked extension in chrome. This folder is rebu
 
 ## History
 
-| Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Startup, MacBook Pro 2017 (i7) | Startup, MacBook Air M5 |
-| ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | ------------------------------ | ----------------------- |
-| v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       | 87ms                           | 33ms                    |
-| v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       | 99ms                           | 34ms                    |
-| v2.0.0 (2024)             | SolidJS        | Vite    | V3       | Self Made                    | 79kb       | 38Kb       | 91ms                           | 33ms                    |
-| v1.2.1 (2022)             | Preact         | ESBuild | V2       | Forked react-command-palette | 180kb      | 60Kb       | 89ms                           | 34ms                    |
-| v1.0.0 (2021)             | React          | ESBuild | V2       | react-command-palette        | 287kb      | 93Kb       | 121ms                          | 39ms                    |
-| Empty page, for reference |                |         | V3       |                              |            |            | 72ms                           | 33ms                    |
+| Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Startup, measured then | Startup, MacBook Air M5 |
+| ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | ---------------------- | ----------------------- |
+| v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       |                        | 33ms                    |
+| v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       |                        | 34ms                    |
+| v2.0.0 (2024)             | SolidJS        | Vite    | V3       | Self Made                    | 79kb       | 38Kb       | 99ms                   | 33ms                    |
+| v1.2.1 (2022)             | Preact         | ESBuild | V2       | Forked react-command-palette | 180kb      | 60Kb       | 220ms                  | 34ms                    |
+| v1.0.0 (2021)             | React          | ESBuild | V2       | react-command-palette        | 287kb      | 93Kb       | 350ms                  | 39ms                    |
+| Empty page, for reference |                |         | V3       |                              |            |            |                        | 33ms                    |
 
-Startup is the time from opening the popup (`chrome.action.openPopup()`) until it is on the screen: Chrome keeps a
-popup hidden until its page has loaded (images included), then shows it and draws it. The median of 25 runs, in Chrome
-for Testing 158, with 15 other tabs open, no other extensions and the icon in the toolbar (a hidden icon slides out
-first, ~250ms more). The keyboard shortcut is not included. The empty page is an extension popup with one row and no
-script: the floor, what any extension popup costs. Chrome no longer runs Manifest V2, so the v1 builds were measured
-with only their manifest rewritten to V3.
+"Measured then" is the startup time measured when each version came out, on the computer and Chrome of that time.
+The M5 column measures every version again, the same way: from opening the popup (`chrome.action.openPopup()`) until
+it is on the screen (Chrome keeps a popup hidden until its page has loaded, images included). The median of 25 runs,
+in Chrome for Testing 158, with 15 other tabs open, no other extensions and the icon in the toolbar (a hidden icon
+slides out first, ~250ms more). The keyboard shortcut is not included. The empty page is an extension popup with one
+row and no script: the floor, what any extension popup costs. Chrome no longer runs Manifest V2, so the v1 builds were
+measured with only their manifest rewritten to V3.
 
 # Previous art
 
