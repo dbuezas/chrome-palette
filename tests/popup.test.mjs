@@ -62,7 +62,10 @@ test("fuzzy search: results and highlighted letters", async () => {
 test("bad matches are left out, abbreviations still match", async () => {
   const page = await openPopup(ctx);
   await setInput(page, "mute");
-  assert.deepEqual(await titles(page), ["Mute/Unmute Tab"]);
+  assert.deepEqual((await titles(page)).sort(), [
+    "Mute Other Tabs",
+    "Mute/Unmute Tab",
+  ]);
   await setInput(page, "dl");
   assert.ok((await titles(page)).includes("Open Downloads"));
   await page.close();

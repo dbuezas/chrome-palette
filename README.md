@@ -57,7 +57,9 @@ Typing math, like `3*3`, also works without `=`: the first row is the result (`9
 
 The selected row shows what ⇧⌫ (Shift+Backspace, or Shift+Delete) does there; a click on it does it too.
 
-`d>` and `tg>` ask for access to your downloads or tab groups the first time they are used.
+`d>`, `tg>` and the commands that name groups ask for access to your downloads or tab groups the first time they are used.
+
+Moving the tab (left, right, to the start or end, to a new window and back) and zooming keep the palette open, to do it again.
 
 ## Settings
 
@@ -91,6 +93,16 @@ Click the ⚙ in the palette (or open the extension's options) to:
 - Close Tabs To Right
 - Close Tabs To Left
 - Mute/Unmute Tab
+- Mute Other Tabs
+- Sleep Other Tabs (frees their memory)
+- Copy URL, Copy Title, Copy as Markdown Link
+- Zoom In, Zoom Out, Reset Zoom
+- Sort Tabs by Site
+- Group Tabs by Site
+- Ungroup Tab
+- Collapse All Groups, Expand All Groups
+- Open Page in Incognito
+- Merge All Windows
 - Move Tab To Start
 - Move Tab To End
 - Move Tab Left
@@ -121,6 +133,11 @@ Click the ⚙ in the palette (or open the extension's options) to:
 - Configure Languages
 - Configure Accessibility
 - Configure System & Proxy
+- Configure Performance (Memory Saver)
+- Configure Appearance
+- Configure Downloads
+- Chrome Version Details
+- Inspect Devices (DevTools)
 - Reset chrome settings
 - About chrome
 - Print page
