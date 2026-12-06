@@ -1,6 +1,7 @@
 import { Accessor, createEffect, createMemo, createSignal } from "solid-js";
 
 import type { Command } from "~/commands/general";
+import { t } from "~/util/i18n";
 
 import type { FromWorker, Indexes, ToWorker } from "./protocol";
 
@@ -33,12 +34,20 @@ export function createSearch(
     const commands = list();
     if (!commands) return prev;
     const order = new Int32Array(commands.length);
-    const added: [number, string?, string?, string?][] = [];
+    const added: Extract<ToWorker, { type: "add" }>["items"] = [];
     commands.forEach((c, i) => {
       let id = ids.get(c);
       if (id === undefined) {
         ids.set(c, (id = nextId++));
-        added.push([id, c.title, c.subtitle, c.url]);
+        // the shown (translated) texts; the English title matches too
+        const title = t(c.title);
+        added.push([
+          id,
+          title,
+          t(c.subtitle),
+          c.url,
+          title === c.title ? undefined : c.title,
+        ]);
       }
       order[i] = id;
     });

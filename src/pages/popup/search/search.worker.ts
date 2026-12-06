@@ -6,11 +6,17 @@ import fuzzysort, {
 import type { FromWorker, ToWorker } from "./protocol";
 
 type Prepared = FuzzyPrepared | undefined;
-type Target = { pos: number; t: Prepared; s: Prepared; u: Prepared };
+type Target = {
+  pos: number;
+  t: Prepared;
+  s: Prepared;
+  u: Prepared;
+  e: Prepared;
+};
 
 const prepare = (text?: string) => (text ? fuzzysort.prepare(text) : undefined);
 
-const corpus = new Map<number, [Prepared, Prepared, Prepared]>();
+const corpus = new Map<number, [Prepared, Prepared, Prepared, Prepared]>();
 let version = 0;
 let targets: Target[] = [];
 
@@ -51,7 +57,7 @@ const step = () => {
   const found = fuzzysort.go(req.query, targets.slice(job.done, end), {
     threshold: 0.3, // don't return bad results (0.5 drops abbreviations like "rld tab")
     limit: req.limit,
-    keys: ["t", "s", "u"],
+    keys: ["t", "s", "u", "e"], // e: the English title, never highlighted
   });
   // a key that didn't match has no indexes
   const ix = (r: Result) => (r.indexes.length ? r.indexes : undefined);
@@ -80,13 +86,13 @@ const step = () => {
 
 onmessage = ({ data }: MessageEvent<ToWorker>) => {
   if (data.type === "add") {
-    for (const [id, t, s, u] of data.items)
-      corpus.set(id, [prepare(t), prepare(s), prepare(u)]);
+    for (const [id, t, s, u, e] of data.items)
+      corpus.set(id, [prepare(t), prepare(s), prepare(u), prepare(e)]);
   } else if (data.type === "list") {
     version = data.version;
     targets = Array.from(data.ids, (id, pos) => {
-      const [t, s, u] = corpus.get(id)!;
-      return { pos, t, s, u };
+      const [t, s, u, e] = corpus.get(id)!;
+      return { pos, t, s, u, e };
     });
   } else {
     wanted = data;

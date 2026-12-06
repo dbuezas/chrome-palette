@@ -19,6 +19,7 @@ export const SETTING_KEYS = [
   "websiteSearches",
   "startMode",
   "compactRows",
+  "language",
 ];
 
 export function exportSettings() {

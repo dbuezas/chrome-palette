@@ -29,6 +29,7 @@ import themeSuggestions from "./commands/themes";
 import websitesSuggestions from "./commands/website-search";
 import windowSuggestions from "./commands/windows";
 import { createSearch } from "./search/search";
+import { t } from "./util/i18n";
 import { sortByUsed, storeLastUsed } from "./util/last-used";
 import { onVisible } from "./util/on-visible";
 import { compactRows } from "./util/settings";
@@ -187,7 +188,7 @@ const PinWarning = () => {
   return (
     <Show when={isNotPinned()}>
       <div style={{ color: "red", padding: "10px" }}>
-        Pin the extension to the toolbar for faster load
+        {t("Pin the extension to the toolbar for faster load")}
       </div>
     </Show>
   );
@@ -223,14 +224,14 @@ const App = () => {
             <Show when={inputMode()}>
               {(name) => (
                 <span class="mode">
-                  {name()} {modePrefix().at(-1)}
+                  {t(name())} {modePrefix().at(-1)}
                 </span>
               )}
             </Show>
             <input
               class="input"
               autofocus
-              placeholder="Type to search..."
+              placeholder={t("Type to search...")}
               value={modePrefix() ? parsedInput().query : inputValue()}
               onInput={(e) => {
                 const el = e.currentTarget;
@@ -270,7 +271,7 @@ const App = () => {
             <Shortcut onClick={openShortcutSettings} keys={shortcut()} />
             <button
               class="settings"
-              title="Settings: website searches"
+              title={t("Settings: website searches")}
               onClick={() => chrome.runtime.openOptionsPage()}
             >
               ⚙

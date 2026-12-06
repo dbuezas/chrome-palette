@@ -9,6 +9,7 @@ import Shortcut from "./Shortcut";
 import { Command } from "./commands/general";
 import { highlight } from "./search/highlight";
 import type { Match } from "./search/search";
+import { t } from "./util/i18n";
 import { parsedInput } from "./util/signals";
 import timeAgo from "./util/time-ago";
 
@@ -25,12 +26,12 @@ export default function Entry(props: {
   highlights: Match["highlights"];
 }) {
   const title = createMemo(() => {
-    const txt = props.command.title || "";
+    const txt = t(props.command.title) || "";
     if (!parsedInput().query) return txt;
     return highlight(txt, props.highlights[0]);
   });
   const subtitle = createMemo(() => {
-    const txt = props.command.subtitle || "";
+    const txt = t(props.command.subtitle) || "";
     if (!parsedInput().query) return txt;
     return highlight(txt, props.highlights[1]);
   });
@@ -96,7 +97,9 @@ export default function Entry(props: {
               remove()(props.command);
             }}
           >
-            <span class="label">{props.command.removeLabel ?? "Remove"}</span>
+            <span class="label">
+              {t(props.command.removeLabel ?? "Remove")}
+            </span>
             <span class="Shortcut">
               <kbd>⇧</kbd>
               <kbd>⌫</kbd>
