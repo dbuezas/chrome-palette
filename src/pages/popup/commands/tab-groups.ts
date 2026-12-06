@@ -1,3 +1,4 @@
+import { t, tabCount, tf } from "~/util/i18n";
 import { BuiltinKeyword } from "~/util/modes";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 import { TAB_GROUPS as PERMISSIONS } from "~/util/tab-groups-permission";
@@ -49,9 +50,9 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
           .filter((t) => t.groupId === g.id)
           .map((t) => t.title);
         return {
-          title: `Group: ${g.title || "Unnamed"}`,
+          title: tf("Group: {}", g.title || t("Unnamed")),
           subtitle:
-            `${g.color} · ${titles.length} tab${titles.length === 1 ? "" : "s"}: ` +
+            `${g.color} · ${tabCount(titles.length)}: ` +
             titles.slice(0, 3).join(", ") +
             (titles.length > 3 ? ", …" : ""),
           icon: faviconURL(tabs.find((t) => t.groupId === g.id)?.url),

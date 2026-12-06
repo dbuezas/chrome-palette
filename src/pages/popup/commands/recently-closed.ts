@@ -1,3 +1,4 @@
+import { t, tf } from "~/util/i18n";
 import { BuiltinKeyword } from "~/util/modes";
 import niceUrl from "~/util/nice-url";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
@@ -35,8 +36,11 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
       const tabs = win.tabs ?? [];
       return [
         {
-          title: `Window with ${tabs.length} tab${tabs.length === 1 ? "" : "s"}`,
-          subtitle: tabs.map((t) => t.title || "Untitled").join(" · "),
+          title:
+            tabs.length === 1
+              ? t("Window with 1 tab")
+              : tf("Window with {} tabs", tabs.length),
+          subtitle: tabs.map((tab) => tab.title || t("Untitled")).join(" · "),
           icon: faviconURL(tabs[0]?.url),
           lastVisitTime,
           command: restore(win.sessionId),

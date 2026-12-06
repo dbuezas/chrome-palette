@@ -1,3 +1,4 @@
+import { t, tabCount, tf } from "~/util/i18n";
 import { BuiltinKeyword } from "~/util/modes";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
 
@@ -34,9 +35,9 @@ const commands = createLazyResource<Command[]>(undefined, async () => {
       const active = tabs.find((t) => t.active) ?? tabs[0];
       const others = tabs.filter((t) => t !== active).map((t) => t.title);
       return {
-        title: `Window: ${active?.title || "Untitled"}`,
+        title: tf("Window: {}", active?.title || t("Untitled")),
         subtitle:
-          `${tabs.length} tab${tabs.length === 1 ? "" : "s"}` +
+          tabCount(tabs.length) +
           (others.length
             ? `: ${others.slice(0, 3).join(", ")}${others.length > 3 ? ", …" : ""}`
             : ""),

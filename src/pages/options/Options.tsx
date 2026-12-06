@@ -1,6 +1,7 @@
-import { For, Index, Show, createMemo, createSignal } from "solid-js";
+import { For, Index, JSX, Show, createMemo, createSignal } from "solid-js";
 
 import Shortcut from "~/Shortcut";
+import { LANGUAGES, language, setLanguage, t } from "~/util/i18n";
 import { BUILTIN_MODES } from "~/util/modes";
 import {
   compactRows,
@@ -29,6 +30,12 @@ import {
 } from "~/util/website-searches";
 
 const copy = (list: WebsiteSearch[]) => list.map((s) => ({ ...s }));
+
+// a translated text with markup in it: each {} gets the next part
+const tx = (template: string, ...parts: JSX.Element[]) =>
+  t(template)
+    .split("{}")
+    .flatMap((text, i) => (i < parts.length ? [text, parts[i]] : [text]));
 
 const Options = () => {
   // what is stored, and what is being edited; everything else derives from them
@@ -63,22 +70,22 @@ const Options = () => {
       importSettings(await file.text());
       location.reload(); // every setting is read again from storage
     } catch (e) {
-      setImportNote((e as Error).message);
+      setImportNote(t((e as Error).message));
     }
   };
 
   return (
     <main>
-      <h1>Chrome Palette settings</h1>
+      <h1>{t("Chrome Palette settings")}</h1>
 
-      <h2>Shortcut</h2>
+      <h2>{t("Shortcut")}</h2>
       <p class="shortcut">
-        <span>Open the palette with</span>
+        <span>{t("Open the palette with")}</span>
         <Shortcut keys={shortcut()} onClick={openShortcutSettings} />
-        <button onClick={openShortcutSettings}>Change shortcut</button>
+        <button onClick={openShortcutSettings}>{t("Change shortcut")}</button>
       </p>
 
-      <h2>Theme</h2>
+      <h2>{t("Theme")}</h2>
       <div class="themes">
         <For each={THEMES}>
           {(name) => (
@@ -102,12 +109,12 @@ const Options = () => {
                 {(preview) => (
                   <span class="preview" attr:theme={preview}>
                     <span class="name">
-                      {name}
+                      {t(name)}
                       <Show when={name === "Custom"}>
                         <span class="pickers">
                           <input
                             type="color"
-                            title="Background"
+                            title={t("Background")}
                             value={customBackground()}
                             onInput={(e) =>
                               setCustomBackground(e.currentTarget.value)
@@ -115,7 +122,7 @@ const Options = () => {
                           />
                           <input
                             type="color"
-                            title="Accent (matched letters, keys)"
+                            title={t("Accent (matched letters, keys)")}
                             value={customAccent()}
                             onInput={(e) =>
                               setCustomAccent(e.currentTarget.value)
@@ -136,19 +143,19 @@ const Options = () => {
         </For>
       </div>
 
-      <h2>Palette</h2>
+      <h2>{t("Palette")}</h2>
       <p class="setting">
-        <label for="start-mode">Open the palette in</label>
+        <label for="start-mode">{t("Open the palette in")}</label>
         <select
           id="start-mode"
           value={startMode()}
           onChange={(e) => setStartMode(e.currentTarget.value)}
         >
-          <option value="">the normal list</option>
+          <option value="">{t("the normal list")}</option>
           <For each={Object.entries(BUILTIN_MODES)}>
             {([keyword, name]) => (
               <option value={keyword}>
-                {name} ({keyword === "=" ? "=" : keyword + ">"})
+                {t(name)} ({keyword === "=" ? "=" : keyword + ">"})
               </option>
             )}
           </For>
@@ -161,24 +168,43 @@ const Options = () => {
           checked={compactRows()}
           onChange={(e) => setCompactRows(e.currentTarget.checked)}
         />
-        <label for="compact">Compact rows: more results fit</label>
+        <label for="compact">{t("Compact rows: more results fit")}</label>
+      </p>
+      <p class="setting">
+        <label for="language">{t("Language")}</label>
+        <select
+          id="language"
+          value={language()}
+          onChange={(e) => setLanguage(e.currentTarget.value)}
+        >
+          <For each={Object.entries(LANGUAGES)}>
+            {([code, name]) => <option value={code}>{t(name)}</option>}
+          </For>
+        </select>
       </p>
       <p class="note">
-        Tip: <kbd>⌘</kbd>+<kbd>Enter</kbd> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)
-        opens a page in the background and keeps the palette open.
+        {tx(
+          "Tip: {} opens a page in the background and keeps the palette open.",
+          <>
+            <kbd>⌘</kbd>+<kbd>Enter</kbd> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)
+          </>
+        )}
       </p>
 
-      <h2>Website searches</h2>
+      <h2>{t("Website searches")}</h2>
       <p>
-        In the palette, type a keyword and <kbd>&gt;</kbd> to search a site: for
-        example <code>g&gt;cats</code> searches Google for “cats”. In the URL,{" "}
-        <code>%s</code> is replaced by what you type.
+        {tx(
+          "In the palette, type a keyword and {} to search a site: for example {} searches Google for “cats”. In the URL, {} is replaced by what you type.",
+          <kbd>&gt;</kbd>,
+          <code>g&gt;cats</code>,
+          <code>%s</code>
+        )}
       </p>
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Keyword</th>
+            <th>{t("Name")}</th>
+            <th>{t("Keyword")}</th>
             <th>URL</th>
             <th />
           </tr>
@@ -213,7 +239,7 @@ const Options = () => {
                   </td>
                   <td>
                     <button
-                      title="Delete"
+                      title={t("Delete")}
                       onClick={() =>
                         setRows((rs) => rs.filter((_, j) => j !== i))
                       }
@@ -240,28 +266,32 @@ const Options = () => {
             setRows((rs) => [...rs, { name: "", keyword: "", url: "" }])
           }
         >
-          Add a search
+          {t("Add a search")}
         </button>
         <button onClick={() => setRows(copy(DEFAULT_SEARCHES))}>
-          Reset to defaults
+          {t("Reset to defaults")}
         </button>
         <span class="spacer" />
-        <Show when={changed()} fallback={<span class="note">Saved</span>}>
+        <Show
+          when={changed()}
+          fallback={<span class="note">{t("Saved")}</span>}
+        >
           <button class="primary" disabled={hasErrors()} onClick={save}>
-            Save
+            {t("Save")}
           </button>
         </Show>
       </div>
 
-      <h2>Backup</h2>
+      <h2>{t("Backup")}</h2>
       <p>
-        Save your settings to a file (theme, website searches and the rest), or
-        load them from one.
+        {t(
+          "Save your settings to a file (theme, website searches and the rest), or load them from one."
+        )}
       </p>
       <div class="buttons">
-        <button onClick={download}>Export settings</button>
+        <button onClick={download}>{t("Export settings")}</button>
         <label class="button">
-          Import settings
+          {t("Import settings")}
           <input
             type="file"
             accept="application/json,.json"
