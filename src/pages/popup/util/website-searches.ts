@@ -1,3 +1,4 @@
+import { t, tf } from "./i18n";
 // Website searches ("g>cats" searches Google), editable in the options page.
 // Used by the popup and the options page; stored in localStorage, which both
 // pages share (same extension origin).
@@ -64,21 +65,22 @@ export function validateSearches(searches: WebsiteSearch[]) {
   const keywords = searches.map((s) => s.keyword.toLowerCase());
   return searches.map((s, i): string | undefined => {
     const keyword = keywords[i];
-    if (!s.name?.trim()) return "The name is empty.";
-    if (!/^[a-z]+$/.test(keyword)) return "The keyword can only have letters.";
+    if (!s.name?.trim()) return t("The name is empty.");
+    if (!/^[a-z]+$/.test(keyword))
+      return t("The keyword can only have letters.");
     const builtin = BUILTIN_MODES[keyword as keyof typeof BUILTIN_MODES];
     if (builtin)
-      return `The keyword "${keyword}" is already used by ${builtin}.`;
+      return tf('The keyword "{}" is already used by {}.', keyword, t(builtin));
     if (keywords.indexOf(keyword) !== i)
-      return `The keyword "${keyword}" is used twice.`;
+      return tf('The keyword "{}" is used twice.', keyword);
     if (!s.url?.includes("%s"))
-      return "The URL needs %s where the search text goes.";
+      return t("The URL needs %s where the search text goes.");
     try {
       const url = new URL(s.url.replaceAll("%s", "x"));
       if (url.protocol !== "https:" && url.protocol !== "http:")
-        return "The URL must start with https:// or http://.";
+        return t("The URL must start with https:// or http://.");
     } catch {
-      return "The URL is not valid.";
+      return t("The URL is not valid.");
     }
     return undefined;
   });

@@ -3,8 +3,9 @@
 // gets their texts, under a numeric id, and answers with list positions.
 
 export type ToWorker =
-  // texts of commands the worker hasn't seen yet: [id, title, subtitle, url]
-  | { type: "add"; items: [number, string?, string?, string?][] }
+  // texts of commands the worker hasn't seen yet: [id, title, subtitle, url,
+  // English title if the title shown is a translation (matched, not shown)]
+  | { type: "add"; items: [number, string?, string?, string?, string?][] }
   // the current list, in order, as ids
   | { type: "list"; version: number; ids: Int32Array }
   | { type: "search"; version: number; query: string; limit: number };

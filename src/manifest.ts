@@ -13,7 +13,9 @@ const manifest = defineManifest(async () => ({
   manifest_version: 3,
   name: packageJson.displayName ?? packageJson.name,
   version: `${major}.${minor}.${patch}.${label}`,
-  description: packageJson.description,
+  // in Chrome's language: public/_locales/<language>/messages.json
+  description: "__MSG_description__",
+  default_locale: "en",
   options_page: "src/pages/options/index.html",
   background: { service_worker: "src/pages/background/index.ts" },
   action: {

@@ -1,3 +1,4 @@
+import { t } from "~/util/i18n";
 import { BuiltinKeyword } from "~/util/modes";
 import niceUrl from "~/util/nice-url";
 import { createLazyResource, matchCommand, setInput } from "~/util/signals";
@@ -18,9 +19,9 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() || path;
 
 const describe = (d: chrome.downloads.DownloadItem) => {
   const where = niceUrl(d.finalUrl || d.url);
-  if (d.state === "in_progress") return `Downloading… · ${where}`;
-  if (d.state === "interrupted") return `Failed · ${where}`;
-  if (!d.exists) return `Deleted · ${where}`;
+  if (d.state === "in_progress") return `${t("Downloading…")} · ${where}`;
+  if (d.state === "interrupted") return `${t("Failed")} · ${where}`;
+  if (!d.exists) return `${t("Deleted")} · ${where}`;
   return where;
 };
 

@@ -1,3 +1,4 @@
+import { tf } from "~/util/i18n";
 import {
   defineMode,
   inputIsCommand,
@@ -15,7 +16,7 @@ for (const s of searches) defineMode(s.keyword, s.name);
 
 const base: Command[] = [
   ...searches.map((search) => ({
-    title: `Search ${search.name}`,
+    title: tf("Search {}", search.name),
     icon: faviconURL(new URL(search.url).origin),
     command: async function () {
       setInput(search.keyword + ">");
@@ -36,7 +37,7 @@ export default function websitesSuggestions(): Command[] {
       const { query } = parsedInput();
       return [
         {
-          title: `Search ${search.name}: ${query}`,
+          title: tf("Search {}: {}", search.name, query),
           url: searchUrl(search, query),
         },
       ];
