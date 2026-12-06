@@ -30,6 +30,7 @@ Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/
 - Modes to search tabs, bookmarks, history, downloads and more (see below)
 - Your own website searches, like `g>` for Google
 - ⌘+Enter (Ctrl+Enter) opens a page in the background and keeps the palette open
+- In Chrome's language, or the one you pick: English, German, Spanish, French, Italian, Polish, Portuguese (Brazil), Turkish, Russian, Japanese, Korean and Chinese (Simplified and Traditional). The English command names always work in the search too
 - Themes: Dark, Light, or following the OS, plus Dracula, Nord, Gruvbox, Solarized Light, and Custom: you pick its background and accent colors
 - See standard shortcuts
 
@@ -69,6 +70,7 @@ Click the ⚙ in the palette (or open the extension's options) to:
 - See and change the shortcut that opens the palette
 - Pick a theme, or the two colors of the Custom one
 - Open the palette in a mode (like `t>`), and use compact rows to see more results
+- Pick the language (Chrome's by default)
 - Add, edit or remove website searches: a name, a keyword and a URL where `%s` is the search text
 - Export your settings to a file, or import them from one
 
@@ -177,6 +179,7 @@ Import the `dist` folder as an unpacked extension in chrome. This folder is rebu
 
 | Version                   | View Framework | Bundler | Manifest | Command Palette lib          | Total size | Compressed | Old measurement | Startup, M5 (20× slower ÷ 20) |
 | ------------------------- | -------------- | ------- | -------- | ---------------------------- | ---------- | ---------- | --------------- | ----------------------------- |
+| v2.5.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 181kb      | 77Kb       |                 | 7.6ms                         |
 | v2.4.1 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       |                 | 7.6ms                         |
 | v2.4.0 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 97kb       | 43Kb       |                 | 8.3ms                         |
 | v2.3.2 (2026)             | SolidJS        | Vite    | V3       | Self Made                    | 87kb       | 40Kb       |                 | 11.6ms                        |
@@ -191,7 +194,8 @@ The M5 column measures every version again, the same way: the popup's page loads
 frame after the page has loaded, the moment Chrome shows a popup (it keeps it hidden until then, images included); the
 result is divided by 20. The median of 25 runs, twice, in Chrome for Testing 158 on a MacBook Air M5. Not included:
 the keyboard shortcut and opening the popup window (about 11ms, the same for every version). The empty page is an
-extension page with one row and no script: the floor. Chrome no longer runs Manifest V2, so the v1 builds were
+extension page with one row and no script: the floor. From v2.5.0 the size includes the 12 languages; each
+user loads only one, so the startup time is the same in all of them. Chrome no longer runs Manifest V2, so the v1 builds were
 measured with only their manifest rewritten to V3.
 
 # Previous art
