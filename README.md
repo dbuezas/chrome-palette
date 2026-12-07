@@ -4,6 +4,8 @@
   <img width="400" alt="image" src="screenshots/dark.png" style="display: inline-block;"/>
 </p>
 
+https://github.com/user-attachments/assets/c1b2f95d-bc6e-41c1-ac4d-4aacaebfe915
+
 <h1> Command Palette for Chrome<br/>Fast, no server, no ads, no telemetry.</h1>
 
 ![](https://img.shields.io/badge/Typescript-3178C6?style=flat-square&logo=typescript&logoColor=white)
