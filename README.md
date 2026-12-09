@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/5144c8a5-fb8d-435c-89da-2b42d0ca96ba
 
 [Chrome Web Store](https://chrome.google.com/webstore/detail/chrome-palette/hjkpneggcnclhpkddehdhlkeljclcnbo)
 
-Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/raw/master/chrome-palette.zip) and load it unpacked from [chrome://extensions](chrome://extensions)
+Or you can unzip [chrome-palette.zip](https://github.com/dbuezas/chrome-palette/releases/latest/download/chrome-palette.zip) and load it unpacked from [chrome://extensions](chrome://extensions)
 
 > The focus is performance, minimal size and ease of use.
 
