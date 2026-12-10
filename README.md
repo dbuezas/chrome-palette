@@ -4,7 +4,7 @@
   <img width="400" alt="image" src="screenshots/dark.png" style="display: inline-block;"/>
 </p>
 
-https://github.com/user-attachments/assets/5144c8a5-fb8d-435c-89da-2b42d0ca96ba
+https://github.com/user-attachments/assets/3cb0d79d-4746-42ce-a363-ff19dd614f8d
 
 <h1> Command Palette for Chrome<br/>Fast, no server, no ads, no telemetry.</h1>
 
